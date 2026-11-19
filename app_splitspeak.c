@@ -6,6 +6,7 @@
 #include "main.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "queue.h"
 #include "lwip/api.h"
 #include "mx_hal_def.h"
 #include <stdio.h>
@@ -18,14 +19,13 @@
 
 static ip_addr_t split_speak_address;
 static uint8_t split_speak_address_valid;
+static QueueHandle_t split_queue;
 
-static void split_speak_post(void)
+static void split_speak_post(const char *body)
 {
   ip_addr_t address;
   struct netconn *conn;
   char request[256];
-  char body[40];
-  char formatted_time[20];
   int body_len;
   int request_len;
   err_t err;
@@ -59,20 +59,12 @@ static void split_speak_post(void)
   netconn_set_sendtimeout(conn, 10000U);
   netconn_set_recvtimeout(conn, 10000U);
 
-  if (app_sntp_format_time(formatted_time, sizeof(formatted_time)) < 0)
-  {
-    APP_LOG_ERROR(APP_NAME, "Unable to read RTC time for SplitSpeak POST\n");
-    netconn_close(conn);
-    netconn_delete(conn);
-    return;
-  }
-
-  body_len = snprintf(body, sizeof(body), "splittime=%s", formatted_time);
+  body_len = (int)strlen(body);
   request_len = snprintf(request, sizeof(request),
     "POST /sense/splitspeak HTTP/1.1\r\nHost: " SPLITSPEAK_HOST
     "\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %d\r\n"
     "Connection: close\r\n\r\n%s", body_len, body);
-  if (body_len > 0 && body_len < (int)sizeof(body) &&
+  if (body_len > 0 && body_len < 100 &&
       request_len > 0 && request_len < (int)sizeof(request))
     err = netconn_write_partly(conn, request, (size_t)request_len, NETCONN_COPY,
                                &bytes_written);
@@ -128,16 +120,62 @@ static void split_speak_task(void *argument)
     hal_gpio_pin_state_t current = HAL_GPIO_ReadPin(USER_BUTTON_PORT, USER_BUTTON_PIN);
     if (current == HAL_GPIO_PIN_SET && previous == HAL_GPIO_PIN_RESET)
     {
+      char body[40];
+      char formatted_time[20];
+
       lpc_speak_current_time();
-      split_speak_post();
+      if (app_sntp_format_time(formatted_time, sizeof(formatted_time)) >= 0)
+      {
+        (void)snprintf(body, sizeof(body), "splittime=%s", formatted_time);
+        split_speak_post(body);
+      }
+      else
+      {
+        APP_LOG_ERROR(APP_NAME, "Unable to read RTC time for SplitSpeak POST\n");
+      }
     }
     previous = current;
     vTaskDelay(pdMS_TO_TICKS(20U));
   }
 }
 
+/* Blocks on the split queue and POSTs each lap time as split=<sec>.<tenths>.
+ * Runs on its own task so a slow network never blocks the lap detection. */
+static void split_post_task(void *argument)
+{
+  uint32_t split_ms;
+  (void)argument;
+
+  for (;;)
+  {
+    if (xQueueReceive(split_queue, &split_ms, portMAX_DELAY) == pdTRUE)
+    {
+      char body[24];
+      (void)snprintf(body, sizeof(body), "split=%lu.%1lu",
+                     (unsigned long)(split_ms / 1000U),
+                     (unsigned long)((split_ms / 100U) % 10U));
+      split_speak_post(body);
+    }
+  }
+}
+
+void app_splitspeak_post_split(uint32_t split_ms)
+{
+  if (split_queue == NULL ||
+      xQueueSend(split_queue, &split_ms, 0U) != pdTRUE)
+  {
+    APP_LOG_ERROR(APP_NAME, "Split POST queue full; split %lu ms dropped\n",
+                  (unsigned long)split_ms);
+  }
+}
+
 void app_splitspeak_start(void)
 {
+  split_queue = xQueueCreate(4U, sizeof(uint32_t));
+
+  xTaskCreate(split_post_task, "SplitPost", configMINIMAL_STACK_SIZE * 4U,
+              NULL, APP_SNTP_CLIENT_THREAD_PRIO, NULL);
+
   xTaskCreate(split_speak_task, APP_NAME, configMINIMAL_STACK_SIZE * 4U,
               NULL, APP_SNTP_CLIENT_THREAD_PRIO, NULL);
 }

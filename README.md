@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <img src="doc/subbrand-stm32.svg" width="50" alt="STM32 Subbrand Logo"/>
 
 # __Example: *lwip_sntp_client_freertos*__
@@ -151,3 +152,7 @@ Copyright (c) 2026 STMicroelectronics.
 This software is licensed under terms that can be found in the LICENSE file in the root directory  
 of this software component.  
 If no LICENSE file comes with this software, it is provided AS-IS.
+=======
+# SplitSpeak
+Track my interval exercise timings
+>>>>>>> b1ec15e97a666de6c47048dcf86d2612ad3b1ddb

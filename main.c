@@ -18,6 +18,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "mx_basic_stdio_app.h"
+#include "app_splitspeak.h"
 #include "app_lwip.h"
 #include "app_sntp_client.h"
 #include "FreeRTOS.h"
@@ -38,19 +39,24 @@ static void error_handler(void);
 static void distance_led_task(void *argument);
 static void network_led_task(void *argument);
 static void run_button_task(void *argument);
+static void run_countdown(void);
 static void red_led_on(void);
 static void red_led_off(void);
 static hal_status_t vl53l1_write(uint16_t reg, const uint8_t *data, uint32_t size);
 static hal_status_t vl53l1_read(uint16_t reg, uint8_t *data, uint32_t size);
 static hal_status_t vl53l1_write32(uint16_t reg, uint32_t value);
+static hal_status_t vl53l1_write16(uint16_t reg, uint16_t value);
 static hal_status_t vl53l1_read16(uint16_t reg, uint16_t *value);
 static hal_status_t vl53l1_write8(uint16_t reg, uint8_t value);
 static hal_status_t vl53l1_read8(uint16_t reg, uint8_t *value);
 static hal_status_t vl53l1_data_ready(bool *ready);
 static void i2c_bus_recover(void);
 static bool vl53l1_init(void);
+static hal_status_t vl53l1_set_short_distance_mode(void);
+static hal_status_t vl53l1_set_timing_budget_us(uint32_t budget_us);
 static void vl53l1_deinit(void);
 static void lpc_speak_startup(void);
+static void lpc_speak_lap_time(uint32_t elapsed_ms);
 
 /* Set to 1 (e.g. -DVL53L1_I2C_SCAN_ENABLE=1) to scan the bus at startup.
  * Debug only: each empty address busy-waits for the probe timeout. */
@@ -65,15 +71,26 @@ static void i2c_scan(void);
 #define VL53L1_I2C_TIMEOUT_MS          100U
 #define VL53L1_I2C_SCL_PIN             HAL_GPIO_PIN_6   /* PB6 */
 #define VL53L1_I2C_SDA_PIN             HAL_GPIO_PIN_7   /* PB7 */
-#define VL53L1_INTERMEASUREMENT_MS     100U             /* must be >= timing budget (100 ms default) */
+#define VL53L1_INTERMEASUREMENT_MS     20U              /* must be >= timing budget (20 ms) */
 #define VL53L1_RANGE_STATUS_VALID      9U               /* raw RESULT__RANGE_STATUS for a valid range */
+
+/* Fast-run preset: short distance mode + minimum 20 ms timing budget.
+ * Register sequence copied from ST's ULD (SetDistanceMode / SetTimingBudgetInMs). */
+#define VL53L1_TIMING_BUDGET_US        20000U           /* ULD minimum is 20 ms */
+#define VL53L1_RANGE_CONFIG_VCSEL_PERIOD_A   0x0060U
+#define VL53L1_RANGE_CONFIG_VCSEL_PERIOD_B   0x0063U
+#define VL53L1_RANGE_CONFIG_TIMEOUT_MACROP_A 0x005EU
+#define VL53L1_RANGE_CONFIG_TIMEOUT_MACROP_B 0x0061U
+#define VL53L1_RANGE_CONFIG_VALID_PHASE_HIGH 0x0069U
+#define VL53L1_PHASECAL_CONFIG_TIMEOUT_MACROP 0x004BU
+#define VL53L1_SD_CONFIG_WOI_SD0             0x0078U
+#define VL53L1_SD_CONFIG_INITIAL_PHASE_SD0   0x007AU
 
 #define VL53L1_I2C_ADDRESS             (0x29U << 1)
 #define VL53L1_XSHUT_PORT              HAL_GPIOB
 #define VL53L1_XSHUT_PIN               HAL_GPIO_PIN_5
 #define VL53L1_GPIO1_PORT              HAL_GPIOH
 #define VL53L1_GPIO1_PIN               HAL_GPIO_PIN_1
-#define VL53L1_THRESHOLD_MM            200U
 #define RED_LED_PORT                   HAL_GPIOG
 #define RED_LED_PIN                    HAL_GPIO_PIN_1
 
@@ -85,6 +102,7 @@ static void i2c_scan(void);
 #define RUN_LED_PIN                    HAL_GPIO_PIN_0
 #define RUN_LED_BLINK_MS               500U
 #define RUN_BUTTON_POLL_MS             20U
+#define RUN_PASS_THRESHOLD_MM          400U     /* runner crosses at <= 40 cm */
 
 static volatile bool run_active = false;
 
@@ -344,6 +362,43 @@ void lpc_speak_connected(void)
   lpc_sample(LPC_DAC_MID);
 }
 
+/* Voice countdown before timing starts: "3", "2", "1", then START.
+ * The existing Talkie vocabulary has no "GO", so START stands in for it. */
+static void run_countdown(void)
+{
+  const uint32_t one_second = LPC_SAMPLE_RATE_HZ;
+
+  lpc_silence(one_second / 2U);
+  talkie_say_word(talkie_digit_3);
+  lpc_silence(one_second);
+  talkie_say_word(talkie_digit_2);
+  lpc_silence(one_second);
+  talkie_say_word(talkie_digit_1);
+  lpc_silence(one_second / 2U);
+  talkie_say_word(talkie_start);
+  lpc_silence(one_second / 2U);
+}
+
+/* Speak a split time as [minutes seconds], digit by digit, rounded to the
+ * nearest second: e.g. 12780 ms -> "one three". */
+static void lpc_speak_lap_time(uint32_t elapsed_ms)
+{
+  uint32_t seconds = (elapsed_ms + 500U) / 1000U;
+  const uint32_t minutes = seconds / 60U;
+
+  seconds %= 60U;
+  if (minutes > 0U)
+  {
+    if (minutes >= 10U) talkie_say_word(talkie_digits[minutes / 10U]);
+    talkie_say_word(talkie_digits[minutes % 10U]);
+    lpc_silence(LPC_SAMPLE_RATE_HZ / 5U);
+    if (seconds < 10U) talkie_say_word(talkie_digit_0);
+  }
+  if (seconds >= 10U) talkie_say_word(talkie_digits[seconds / 10U]);
+  talkie_say_word(talkie_digits[seconds % 10U]);
+  lpc_sample(LPC_DAC_MID);
+}
+
 /** brief:  The application entry point.
   * retval: none but we specify int to comply with C99 standard
   */
@@ -483,6 +538,12 @@ static hal_status_t vl53l1_data_ready(bool *ready)
   return status;
 }
 
+static hal_status_t vl53l1_write16(uint16_t reg, uint16_t value)
+{
+  uint8_t data[2] = {(uint8_t)(value >> 8), (uint8_t)value};
+  return vl53l1_write(reg, data, sizeof(data));
+}
+
 static hal_status_t vl53l1_write32(uint16_t reg, uint32_t value)
 {
   uint8_t data[4] = {(uint8_t)(value >> 24), (uint8_t)(value >> 16),
@@ -497,6 +558,49 @@ static hal_status_t vl53l1_read16(uint16_t reg, uint16_t *value)
   if (status == HAL_OK)
   {
     *value = ((uint16_t)data[0] << 8) | data[1];
+  }
+  return status;
+}
+
+/* Short distance mode preset, from ST's ULD VL53L1X_SetDistanceMode(SHORT):
+ * VCSEL periods, valid phase, sample-detection windows and the mode-tagged
+ * phasecal timeout (0x14) that identifies short mode to the sensor. */
+static hal_status_t vl53l1_set_short_distance_mode(void)
+{
+  if (vl53l1_write8(VL53L1_PHASECAL_CONFIG_TIMEOUT_MACROP, 0x14U) != HAL_OK ||
+      vl53l1_write8(VL53L1_RANGE_CONFIG_VCSEL_PERIOD_A, 0x07U) != HAL_OK ||
+      vl53l1_write8(VL53L1_RANGE_CONFIG_VCSEL_PERIOD_B, 0x05U) != HAL_OK ||
+      vl53l1_write8(VL53L1_RANGE_CONFIG_VALID_PHASE_HIGH, 0x38U) != HAL_OK ||
+      vl53l1_write16(VL53L1_SD_CONFIG_WOI_SD0, 0x0705U) != HAL_OK ||
+      vl53l1_write16(VL53L1_SD_CONFIG_INITIAL_PHASE_SD0, 0x0606U) != HAL_OK)
+  {
+    return HAL_ERROR;
+  }
+  return HAL_OK;
+}
+
+/* Timing budget lookup, from ST's ULD VL53L1X_SetTimingBudgetInMs (short
+ * distance mode column): MACROP timeout words for sequences A and B. */
+static hal_status_t vl53l1_set_timing_budget_us(uint32_t budget_us)
+{
+  uint16_t timeout_a;
+  uint16_t timeout_b;
+  hal_status_t status;
+
+  switch (budget_us)
+  {
+    case 15000U:  timeout_a = 0x001DU; timeout_b = 0x0027U; break;
+    case 20000U:  timeout_a = 0x0051U; timeout_b = 0x006EU; break;
+    case 33000U:  timeout_a = 0x00D6U; timeout_b = 0x006EU; break;
+    case 50000U:  timeout_a = 0x01AEU; timeout_b = 0x01E8U; break;
+    case 100000U: timeout_a = 0x02E1U; timeout_b = 0x0388U; break;
+    case 200000U: timeout_a = 0x03E1U; timeout_b = 0x0496U; break;
+    default: return HAL_INVALID_PARAM;
+  }
+  status = vl53l1_write16(VL53L1_RANGE_CONFIG_TIMEOUT_MACROP_A, timeout_a);
+  if (status == HAL_OK)
+  {
+    status = vl53l1_write16(VL53L1_RANGE_CONFIG_TIMEOUT_MACROP_B, timeout_b);
   }
   return status;
 }
@@ -710,6 +814,14 @@ static bool vl53l1_init(void)
       vl53l1_write8(0x0008U, 0x09U) != HAL_OK ||   /* VHV_CONFIG__TIMEOUT_MACROP_LOOP_BOUND */
       vl53l1_write8(0x000BU, 0x00U) != HAL_OK) return false;
 
+  /* Rework the timing for the gate: short distance mode, then the lookup-table
+   * 20 ms timing budget from ST's ULD (the budget registers used by the old
+   * long-mode preset no longer apply). */
+  vl53l1_init_stage = "short distance mode";
+  if (vl53l1_set_short_distance_mode() != HAL_OK) return false;
+  vl53l1_init_stage = "timing budget";
+  if (vl53l1_set_timing_budget_us(VL53L1_TIMING_BUDGET_US) != HAL_OK) return false;
+
   /* Inter-measurement period (ULD SetInterMeasurementInMs):
    * SYSTEM__INTERMEASUREMENT_PERIOD = (OSC_CALIBRATE_VAL & 0x3FF) * ms * 1.075 */
   vl53l1_init_stage = "inter-measurement period";
@@ -803,33 +915,54 @@ static void distance_led_task(void *argument)
   bool ready;
   hal_status_t status;
   TickType_t last_heartbeat = 0U;
+  TickType_t last_pass_tick = 0U;
+  bool pass_armed = false;
+  bool countdown_done = false;
+  bool sensor_ready = false;
   (void)argument;
 
   red_led_off();
-  /* Idle until the PE13 button starts a run. */
-  while (!run_active)
-  {
-    vTaskDelay(pdMS_TO_TICKS(RUN_BUTTON_POLL_MS));
-  }
-  if (!vl53l1_init())
-  {
-    /* PA5 is the generated green status LED; red is reserved for distance. */
-    led_on(MX_STATUS_LED);
-    PRINTF("[VL53L1] initialization failed at %s (I2C error 0x%08lX)\r\n",
-           vl53l1_init_stage, (unsigned long)vl53l1_i2c.last_error_codes);
-    vl53l1_deinit();
-    vTaskDelete(NULL);
-  }
-  PRINTF("[VL53L1] ranging started\r\n");
 
   for (;;)
   {
-    /* Between runs the sensor activity is paused. */
+    /* Between runs re-arm the pass detection and drain pending samples so the
+     * timed sequencer is idle and clean before the next start. */
     if (!run_active)
     {
+      bool pending = false;
       red_led_off();
+      if (sensor_ready && vl53l1_data_ready(&pending) == HAL_OK && pending)
+      {
+        (void)vl53l1_write8(0x0086U, 0x01U);
+      }
+      pass_armed = false;
+      countdown_done = false;
+      sensor_ready = false;
       vTaskDelay(pdMS_TO_TICKS(RUN_BUTTON_POLL_MS));
       continue;
+    }
+    /* Each run re-initializes the sensor (XSHUT reset, fresh ranging config). */
+    if (!sensor_ready)
+    {
+      sensor_ready = true;
+      if (!vl53l1_init())
+      {
+        /* PA5 is the generated green status LED; red is reserved for distance. */
+        led_on(MX_STATUS_LED);
+        PRINTF("[VL53L1] initialization failed at %s (I2C error 0x%08lX)\r\n",
+               vl53l1_init_stage, (unsigned long)vl53l1_i2c.last_error_codes);
+        vl53l1_deinit();
+        vTaskDelete(NULL);
+      }
+      PRINTF("[VL53L1] ranging started\r\n");
+    }
+    if (!countdown_done)
+    {
+      countdown_done = true;
+      run_countdown();
+      /* Timer runs from the end of the countdown; each pass resets it. */
+      last_pass_tick = xTaskGetTickCount();
+      pass_armed = false;
     }
     /* Data-ready is polled over I2C so it does not depend on the GPIO1 wiring
      * or polarity. */
@@ -849,13 +982,36 @@ static void distance_led_task(void *argument)
         if (range_status == VL53L1_RANGE_STATUS_VALID)
         {
          // PRINTF("[VL53L1] distance: %u mm\r\n", distance_mm);
-          if (distance_mm < VL53L1_THRESHOLD_MM)
+          /* Single gate threshold: the red LED shows gate occupancy and the
+           * same edge scores a split. */
+          if (distance_mm < RUN_PASS_THRESHOLD_MM)
           {
             red_led_on();
           }
           else
           {
             red_led_off();
+          }
+
+          /* Pass detection: trigger on the edge into the gate zone so a
+           * runner lingering inside it only scores once. */
+          if (distance_mm >= RUN_PASS_THRESHOLD_MM)
+          {
+            pass_armed = true;
+          }
+          else if (pass_armed)
+          {
+            const TickType_t now = xTaskGetTickCount();
+            const uint32_t elapsed_ms =
+              (uint32_t)((now - last_pass_tick) * portTICK_PERIOD_MS);
+            last_pass_tick = now;
+            pass_armed = false;
+            PRINTF("[RUN] split %lu.%lu s\r\n",
+                   (unsigned long)(elapsed_ms / 1000U),
+                   (unsigned long)((elapsed_ms / 100U) % 10U));
+            red_led_off();
+            app_splitspeak_post_split(elapsed_ms);
+            lpc_speak_lap_time(elapsed_ms);
           }
         }
         else
@@ -882,7 +1038,9 @@ static void distance_led_task(void *argument)
     {
       last_heartbeat = xTaskGetTickCount();
     }
-    vTaskDelay(pdMS_TO_TICKS(20U));
+    /* Sensorfree-ranges every ~20 ms; poll well below that so samples are
+     * picked up without added latency. */
+    vTaskDelay(pdMS_TO_TICKS(5U));
   }
 }
 
