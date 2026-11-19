@@ -1,0 +1,268 @@
+{
+  "schemaVersion": "1.1.0",
+  "generatedBy": "cube-ai-installer",
+  "bundles": {
+    "cube-agentic-ai-build": {
+      "bundleName": "cube-agentic-ai-build",
+      "bundleVersion": "1.0.0",
+      "deployedAt": "2026-11-11T14:04:27.279Z",
+      "deploymentTarget": {
+        "ide": "vscode",
+        "agenticSystem": "github-copilot",
+        "fileFamily": "github"
+      },
+      "selectedServiceProvenance": [
+        "S1@1.0.0|required",
+        "S2@1.0.0|required"
+      ],
+      "managedArtifacts": {
+        "S1": [
+          {
+            "artifactId": "cube-agentic-ai-cli-build-environment-setup",
+            "kind": "resource",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/data/build-security-policy.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-cli-build-environment-setup/data/build-security-policy.md",
+            "contentHash": "sha256:625f304adf5356c7575161f73a97cd953fc4438dfa93542556996c0f222b28e0"
+          },
+          {
+            "artifactId": "cube-agentic-ai-cli-build-environment-setup",
+            "kind": "resource",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/LICENSE.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-cli-build-environment-setup/LICENSE.md",
+            "contentHash": "sha256:6701adcab4055e3056dd8ad3305ebfcc8ffd4093c89f3a6fd70367d098c61243"
+          },
+          {
+            "artifactId": "cube-agentic-ai-cli-build-environment-setup",
+            "kind": "skill",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/S1-environment-setup.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-cli-build-environment-setup/SKILL.md",
+            "contentHash": "sha256:da0283a83fa525284644ad67486dc5af3775555916cbe92524d8d2a70bd934dc"
+          }
+        ],
+        "S2": [
+          {
+            "artifactId": "cube-agentic-ai-cli-build-launch",
+            "kind": "resource",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/data/build-security-policy.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-cli-build-launch/data/build-security-policy.md",
+            "contentHash": "sha256:625f304adf5356c7575161f73a97cd953fc4438dfa93542556996c0f222b28e0"
+          },
+          {
+            "artifactId": "cube-agentic-ai-cli-build-launch",
+            "kind": "resource",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/LICENSE.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-cli-build-launch/LICENSE.md",
+            "contentHash": "sha256:6701adcab4055e3056dd8ad3305ebfcc8ffd4093c89f3a6fd70367d098c61243"
+          },
+          {
+            "artifactId": "cube-agentic-ai-cli-build-launch",
+            "kind": "skill",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/S2-build-launch.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-cli-build-launch/SKILL.md",
+            "contentHash": "sha256:00c0e29ac77e035c47991ddaecd648125b6eb9f973ee51999274f014c17d5ade"
+          }
+        ]
+      },
+      "managedMcpServers": {
+        "S1": [],
+        "S2": []
+      }
+    },
+    "cube-agentic-ai-programmer": {
+      "bundleName": "cube-agentic-ai-programmer",
+      "bundleVersion": "1.0.0",
+      "deployedAt": "2026-11-11T16:15:42.708Z",
+      "deploymentTarget": {
+        "ide": "vscode",
+        "agenticSystem": "github-copilot",
+        "fileFamily": "github"
+      },
+      "selectedServiceProvenance": [
+        "S1@1.0.0|required",
+        "S2@1.0.0|required",
+        "S3@1.0.0|required",
+        "S4@1.0.0|required",
+        "S5@1.0.0|required",
+        "S6@1.0.0|required"
+      ],
+      "managedArtifacts": {
+        "S2": [
+          {
+            "artifactId": "cube-agentic-ai-prg-device-inspect",
+            "kind": "resource",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/LICENSE.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-device-inspect/LICENSE.md",
+            "contentHash": "sha256:fc13c0be1351ef244722c0927ad2cf710c695bd00d061bb0fc8ffd20b18098ea"
+          },
+          {
+            "artifactId": "cube-agentic-ai-prg-device-inspect",
+            "kind": "skill",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/S2-device-inspect.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-device-inspect/SKILL.md",
+            "contentHash": "sha256:7b2fff6e16f351650b57f3da68568732ff012a664a606b12c501380ccd1c6283"
+          }
+        ],
+        "S6": [
+          {
+            "artifactId": "cube-agentic-ai-prg-docs-knowledge",
+            "kind": "resource",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/LICENSE.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-docs-knowledge/LICENSE.md",
+            "contentHash": "sha256:fc13c0be1351ef244722c0927ad2cf710c695bd00d061bb0fc8ffd20b18098ea"
+          },
+          {
+            "artifactId": "cube-agentic-ai-prg-docs-knowledge",
+            "kind": "skill",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/S6-docs-knowledge.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-docs-knowledge/SKILL.md",
+            "contentHash": "sha256:93e932112c1e1516e9c689d746019496a0c7a97eb1bc7e7e626d9dac56596df6"
+          }
+        ],
+        "S3": [
+          {
+            "artifactId": "cube-agentic-ai-prg-erase",
+            "kind": "resource",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/LICENSE.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-erase/LICENSE.md",
+            "contentHash": "sha256:fc13c0be1351ef244722c0927ad2cf710c695bd00d061bb0fc8ffd20b18098ea"
+          },
+          {
+            "artifactId": "cube-agentic-ai-prg-erase",
+            "kind": "skill",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/S3-erase.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-erase/SKILL.md",
+            "contentHash": "sha256:28dea735b95c33981f5837a5aabcd1781abcbdb9a3eef7fcd0a5236aaa0e5b89"
+          }
+        ],
+        "S1": [
+          {
+            "artifactId": "cube-agentic-ai-prg-flash-program",
+            "kind": "resource",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/LICENSE.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-flash-program/LICENSE.md",
+            "contentHash": "sha256:fc13c0be1351ef244722c0927ad2cf710c695bd00d061bb0fc8ffd20b18098ea"
+          },
+          {
+            "artifactId": "cube-agentic-ai-prg-flash-program",
+            "kind": "skill",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/S1-flash-program.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-flash-program/SKILL.md",
+            "contentHash": "sha256:2c47c7ed27f1b3a517f63bf826b701fedad679c761d862443b50df1f1a5b77a6"
+          }
+        ],
+        "S4": [
+          {
+            "artifactId": "cube-agentic-ai-prg-option-bytes",
+            "kind": "resource",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/LICENSE.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-option-bytes/LICENSE.md",
+            "contentHash": "sha256:fc13c0be1351ef244722c0927ad2cf710c695bd00d061bb0fc8ffd20b18098ea"
+          },
+          {
+            "artifactId": "cube-agentic-ai-prg-option-bytes",
+            "kind": "skill",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/S4-option-bytes.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-option-bytes/SKILL.md",
+            "contentHash": "sha256:12fdedf88fe8086156e94ab9e74aa90666fe9bd5ecd6cd49e3559fa34731d094"
+          }
+        ],
+        "S5": [
+          {
+            "artifactId": "cube-agentic-ai-prg-security-lock",
+            "kind": "resource",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/LICENSE.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-security-lock/LICENSE.md",
+            "contentHash": "sha256:fc13c0be1351ef244722c0927ad2cf710c695bd00d061bb0fc8ffd20b18098ea"
+          },
+          {
+            "artifactId": "cube-agentic-ai-prg-security-lock",
+            "kind": "skill",
+            "bundleVersion": "1.0.0",
+            "sourcePath": ".cube-ai/skills/S5-security-lock.md",
+            "destinationPath": ".github/skills/cube-agentic-ai-prg-security-lock/SKILL.md",
+            "contentHash": "sha256:88f421fb3da4a154571e35a4b92490c042a5b734ab4ac8b88b81cc48377348b9"
+          }
+        ]
+      },
+      "managedMcpServers": {
+        "S1": [
+          {
+            "manifestPath": ".vscode/mcp.json",
+            "serverMapPath": [
+              "servers"
+            ],
+            "serverName": "cubeprog",
+            "installerOwned": true
+          }
+        ],
+        "S2": [
+          {
+            "manifestPath": ".vscode/mcp.json",
+            "serverMapPath": [
+              "servers"
+            ],
+            "serverName": "cubeprog",
+            "installerOwned": true
+          }
+        ],
+        "S3": [
+          {
+            "manifestPath": ".vscode/mcp.json",
+            "serverMapPath": [
+              "servers"
+            ],
+            "serverName": "cubeprog",
+            "installerOwned": true
+          }
+        ],
+        "S4": [
+          {
+            "manifestPath": ".vscode/mcp.json",
+            "serverMapPath": [
+              "servers"
+            ],
+            "serverName": "cubeprog",
+            "installerOwned": true
+          }
+        ],
+        "S5": [
+          {
+            "manifestPath": ".vscode/mcp.json",
+            "serverMapPath": [
+              "servers"
+            ],
+            "serverName": "cubeprog",
+            "installerOwned": true
+          }
+        ],
+        "S6": [
+          {
+            "manifestPath": ".vscode/mcp.json",
+            "serverMapPath": [
+              "servers"
+            ],
+            "serverName": "cubeprog",
+            "installerOwned": true
+          }
+        ]
+      }
+    }
+  }
+}

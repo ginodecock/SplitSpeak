@@ -1,0 +1,94 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "serialNumber": "urn:uuid:1c2a21d5-ecdc-4edc-aa23-35e4b5a78048",
+    "version": 1,
+    "metadata": {
+        "timestamp": "2026-05-06T14:13:02Z",
+        "tools": [
+            {
+                "vendor": "Black Duck",
+                "name": "Hub",
+                "version": "2026.1.1"
+            },
+            {
+                "vendor": "CycloneDX",
+                "name": "cyclonedx-core-java",
+                "version": "5.0.5"
+            }
+        ],
+        "authors": [
+            {
+                "name": "STMicroelectronics NV"
+            }
+        ],
+        "component": {
+            "type": "application",
+            "bom-ref": "ebfcbeac-c30d-4643-9bad-3a681aeee4dc",
+            "supplier": {
+                "name": ""
+            },
+            "name": "Thread_Safe_LibC",
+            "version": "2.1.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "BSD-3-Clause"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "BSD 3-clause \"New\" or \"Revised\" License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "18ed09e6-034f-456d-9d03-3b08922e22e6"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "ebfcbeac-c30d-4643-9bad-3a681aeee4dc"
+                }
+            ]
+        }
+    },
+    "components": [
+        {
+            "type": "library",
+            "bom-ref": "ebfcbeac-c30d-4643-9bad-3a681aeee4dc---ae455060-b825-4da0-98d2-afebb9179952",
+            "supplier": {
+                "name": ""
+            },
+            "name": "Thread_Safe_LibC",
+            "version": "2.1.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "BSD-3-Clause"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "BSD 3-clause \"New\" or \"Revised\" License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "280ea80b-8f9b-48a5-a6f9-bae54a4766d5"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "ae455060-b825-4da0-98d2-afebb9179952"
+                }
+            ]
+        }
+    ],
+    "dependencies": [
+        {
+            "ref": "ebfcbeac-c30d-4643-9bad-3a681aeee4dc",
+            "dependsOn": [
+                "ebfcbeac-c30d-4643-9bad-3a681aeee4dc---ae455060-b825-4da0-98d2-afebb9179952"
+            ]
+        }
+    ]
+}

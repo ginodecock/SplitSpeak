@@ -1,0 +1,49 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "name": "SplitSpeakV2: Debug STM32C5A3ZG",
+            "cwd": "${workspaceFolder}",
+            "program": "${workspaceFolder}/build/debug_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf",
+            "imagesAndSymbols": [
+                {
+                    "imageFileName": "${workspaceFolder}/build/debug_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf",
+                    "symbolFileName": "${workspaceFolder}/build/debug_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf"
+                }
+            ],
+            "deviceName": "STM32C5A3ZGT6",
+            "runEntry": "main",
+            "serverInterface": "swd",
+            "serverInterfaceFrequency": 4000,
+            "serverVerify": true,
+            "serverReset": "software",
+            "automaticallyKillServer": true,
+            "gdbAsync": true,
+            "verbose": true
+        },
+        {
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "name": "SplitSpeakV2: Release STM32C5A3ZG",
+            "cwd": "${workspaceFolder}",
+            "program": "${workspaceFolder}/build/release_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf",
+            "imagesAndSymbols": [
+                {
+                    "imageFileName": "${workspaceFolder}/build/release_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf",
+                    "symbolFileName": "${workspaceFolder}/build/release_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf"
+                }
+            ],
+            "deviceName": "STM32C5A3ZGT6",
+            "runEntry": "main",
+            "serverInterface": "swd",
+            "serverInterfaceFrequency": 4000,
+            "serverVerify": true,
+            "serverReset": "software",
+            "automaticallyKillServer": true,
+            "gdbAsync": true,
+            "verbose": true
+        }
+    ]
+}

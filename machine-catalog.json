@@ -1,0 +1,77 @@
+[
+  {
+    "name": "cmake",
+    "version": "4.4.0+st.1",
+    "category": "DIRECT_AI_DEPENDENCY"
+  },
+  {
+    "name": "cube-agentic-ai-build",
+    "version": "1.0.0",
+    "category": "IN_SCOPE"
+  },
+  {
+    "name": "cube-agentic-ai-cube-wrapper",
+    "version": "1.0.3",
+    "category": "IN_SCOPE"
+  },
+  {
+    "name": "cube-agentic-ai-debug-dap",
+    "version": "1.0.0",
+    "category": "IN_SCOPE"
+  },
+  {
+    "name": "cube-agentic-ai-errata-hunter",
+    "version": "1.0.0",
+    "category": "IN_SCOPE"
+  },
+  {
+    "name": "cube-agentic-ai-esw",
+    "version": "1.0.0",
+    "category": "IN_SCOPE"
+  },
+  {
+    "name": "cube-agentic-ai-installer",
+    "version": "1.0.0",
+    "category": "IN_SCOPE"
+  },
+  {
+    "name": "cube-agentic-ai-mx2-skill",
+    "version": "1.0.0",
+    "category": "IN_SCOPE"
+  },
+  {
+    "name": "cube-agentic-ai-programmer",
+    "version": "1.0.0",
+    "category": "IN_SCOPE"
+  },
+  {
+    "name": "cube-agentic-ai-sidekick-kb",
+    "version": "1.0.0",
+    "category": "IN_SCOPE"
+  },
+  {
+    "name": "cube-agentic-ai-st-docs",
+    "version": "1.0.0",
+    "category": "IN_SCOPE"
+  },
+  {
+    "name": "node",
+    "version": "22.23.1+st.1",
+    "category": "DIRECT_AI_DEPENDENCY"
+  },
+  {
+    "name": "node",
+    "version": "24.19.0+st.1",
+    "category": "DIRECT_AI_DEPENDENCY"
+  },
+  {
+    "name": "programmer",
+    "version": "2.23.0",
+    "category": "DIRECT_AI_DEPENDENCY"
+  },
+  {
+    "name": "stlink-gdbserver",
+    "version": "7.14.0+st.2",
+    "category": "DIRECT_AI_DEPENDENCY"
+  }
+]

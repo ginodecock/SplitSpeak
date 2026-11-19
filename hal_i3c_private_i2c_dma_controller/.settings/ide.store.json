@@ -1,0 +1,6 @@
+{
+  "source": {
+    "sourceType": "Example_stm32cubemx2",
+    "sourceId": "private_i2c_dma_controller"
+  }
+}

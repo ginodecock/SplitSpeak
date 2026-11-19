@@ -1,0 +1,10 @@
+{
+  "source": {
+    "sourceType": "Example_stm32cubemx2",
+    "sourceId": "sntp_client_freertos"
+  },
+  "device": "STM32C5A3ZGT6",
+  "core": "Cortex-M33",
+  "order": 0,
+  "toolchain": "GCC"
+}

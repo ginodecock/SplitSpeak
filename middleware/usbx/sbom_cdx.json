@@ -1,0 +1,125 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "serialNumber": "urn:uuid:3ebd90a5-c8ce-4ee5-9e05-0dfb936cf8cf",
+    "version": 1,
+    "metadata": {
+        "timestamp": "2026-05-21T12:06:34Z",
+        "tools": [
+            {
+                "vendor": "Black Duck",
+                "name": "Hub",
+                "version": "2026.1.1"
+            },
+            {
+                "vendor": "CycloneDX",
+                "name": "cyclonedx-core-java",
+                "version": "5.0.5"
+            }
+        ],
+        "authors": [
+            {
+                "name": "STMicroelectronics NV"
+            }
+        ],
+        "component": {
+            "type": "application",
+            "bom-ref": "586deb5b-5fc2-43d1-bc54-fb6def1a09e9",
+            "supplier": {
+                "name": "Organization: USBX"
+            },
+            "name": "USBX",
+            "version": "2.1.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "MIT License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "8b08b037-0cec-4973-b8ba-52af72e7eb1e"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "586deb5b-5fc2-43d1-bc54-fb6def1a09e9"
+                }
+            ]
+        }
+    },
+    "components": [
+        {
+            "type": "library",
+            "bom-ref": "586deb5b-5fc2-43d1-bc54-fb6def1a09e9---8d5f0b3a-ae0f-4a64-900c-81d3b1ad376b",
+            "supplier": {
+                "name": "Organization: eclipse-threadx/usbx_STM32"
+            },
+            "author": "STMicroelectronics",
+            "name": "eclipse-threadx/usbx_STM32",
+            "version": "v6.5.0_rel / ST modified",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "MIT License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "e86b2ed2-d10a-4285-97b4-d013c1a60cdb"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "8d5f0b3a-ae0f-4a64-900c-81d3b1ad376b"
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "bom-ref": "586deb5b-5fc2-43d1-bc54-fb6def1a09e9---45e7e78b-c8c4-4932-87a0-0f5b63eb7c5a",
+            "supplier": {
+                "name": "Organization: USBX"
+            },
+            "name": "USBX",
+            "version": "v6.5.0.202601_rel",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "MIT License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "56a7f506-1824-45e5-9a42-b35248532c94"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "45e7e78b-c8c4-4932-87a0-0f5b63eb7c5a"
+                }
+            ]
+        }
+    ],
+    "dependencies": [
+        {
+            "ref": "586deb5b-5fc2-43d1-bc54-fb6def1a09e9",
+            "dependsOn": [
+                "586deb5b-5fc2-43d1-bc54-fb6def1a09e9---8d5f0b3a-ae0f-4a64-900c-81d3b1ad376b",
+                "586deb5b-5fc2-43d1-bc54-fb6def1a09e9---45e7e78b-c8c4-4932-87a0-0f5b63eb7c5a"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+	"mcpServers": {
+		"cubeprog": {
+			"type": "stdio",
+			"command": "cube",
+			"args": [
+				"cube-agentic-ai-prog",
+				"--stdio"
+			],
+			"tools": [
+				"*"
+			]
+		}
+	}
+}

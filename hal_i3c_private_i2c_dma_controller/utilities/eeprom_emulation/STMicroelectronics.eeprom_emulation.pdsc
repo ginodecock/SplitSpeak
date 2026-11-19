@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:stm32="https://developer.st.com/schemas/stm32cube/1.0.0" schemaVersion="1.7.55" xsi:noNamespaceSchemaLocation="PACK.xsd" xsi:schemaLocation="https://developer.st.com/schemas/stm32cube/1.0.0 stm32cube.xsd" Dvendor="STMicroelectronics:13" Dname="STM32*">
+  <vendor>STMicroelectronics</vendor>
+  <name>eeprom_emulation</name>
+  <environments>
+    <environment name="STM32Cube">
+      <stm32:pack type="UTILITY" friendlyName="eeprom_emulation" shortDesc="EEPROM_Emulation utility">
+        <relocation-info parent="utilities" layer="" element=""/>
+        <compatibility>
+          <release version="2.1.0">
+            <applicable-schema schemaType="sw-configuration" schemaVersion="3.9.0"/>
+            <applicable-api-group apiType="codegen-getters">
+              <applicable-api apiType="clockAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="DmaAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="EnvVarAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="ExtiAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="hwPlatformAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="NvicAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="peripheralsResourceManagerAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="pinoutAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWConfigurationAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWProjectAPI" apiVersion="1.0.0"/>
+            </applicable-api-group>
+          </release>
+          <release version="2.0.0">
+            <applicable-schema schemaType="sw-configuration" schemaVersion="3.8.0"/>
+            <applicable-api-group apiType="codegen-getters">
+              <applicable-api apiType="clockAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="DmaAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="EnvVarAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="ExtiAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="hwPlatformAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="NvicAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="peripheralsResourceManagerAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="pinoutAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWConfigurationAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWProjectAPI" apiVersion="1.0.0"/>
+            </applicable-api-group>
+          </release>
+        </compatibility>
+      </stm32:pack>
+    </environment>
+  </environments>
+  <ECCN>
+    <ECCN-EU>NEC</ECCN-EU>
+    <ECCN-US>EAR99</ECCN-US>
+  </ECCN>
+  <description>Pack with EEPROM_Emulation utility</description>
+  <url>https://developer.st.com/st-pack-server/api/v1/pack/</url>
+  <supportContact>https://community.st.com/</supportContact>
+  <repository type="git">https://github.com/STMicroelectronics/stm32-util-eeprom-emulation</repository>
+  <license>LICENSE.md</license>
+  <changelogs>
+    <changelog id="Release Notes" name="Release_Notes.html"/>
+  </changelogs>
+  <releases>
+    <release version="2.1.0" date="2026-06-12">
+      Refer to Release_Notes.html for release details.
+    </release>
+    <release version="2.0.0" date="2026-03-13">
+      Refer to Release_Notes.html for release details.
+    </release>
+  </releases>
+  <keywords>
+    <keyword>STMicroelectronics</keyword>
+    <keyword>ST</keyword>
+    <keyword>STM32</keyword>
+    <keyword>utility</keyword>
+    <keyword>eeprom</keyword>
+    <keyword>emulation</keyword>
+    <keyword>flash</keyword>
+  </keywords>
+  <conditions>
+    <condition id="STM32 HAL FLASH">
+      <description>STMicroelectronics FLASH HAL Driver as low level component</description>
+      <require Cclass="Device" Cgroup="STM32 HAL" Csub="FLASH"/>
+      <require Cclass="Device" Cgroup="STM32 HAL" Csub="FLASH_ITF"/>
+    </condition>
+    <condition id="STM32 HAL NVM">
+      <description>STMicroelectronics FLASH HAL Driver as low level component</description>
+      <require Cclass="Device" Cgroup="STM32 HAL" Csub="NVM"/>
+      <require Cclass="Device" Cgroup="STM32 HAL" Csub="NVM_ITF"/>
+    </condition>
+    <condition id="STM32 HAL CRC">
+      <description>STMicroelectronics CRC HAL Driver as low level component</description>
+      <require Cclass="Device" Cgroup="STM32 HAL" Csub="CRC"/>
+    </condition>
+    <condition id="CRC_interface">
+      <description>condition to include a CRC component</description>
+      <accept Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_crc" Cvariant="CRC"/>
+      <accept Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_crc" Cvariant="CRC template"/>
+    </condition>
+    <condition id="ECC_interface">
+      <description>condition to include a CRC component</description>
+      <accept Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_ecc" Cvariant="ECC"/>
+      <accept Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_ecc" Cvariant="ECC template"/>
+    </condition>
+    <condition id="FLITF_interface">
+      <description>condition to include a flitf interface component</description>
+      <accept Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_flash" Cvariant="FLITF_EDATA"/>
+      <accept Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_flash" Cvariant="FLASH template"/>
+    </condition>
+    <condition id="NVM_interface">
+      <description>condition to include a nvm interface component</description>
+      <accept Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_flash" Cvariant="NVM_EDATA"/>
+      <accept Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_flash" Cvariant="FLASH template"/>
+    </condition>
+    <condition id="FLASH FLITF">
+      <description>EEPROM_Emulation required package for FLITF</description>
+      <require condition="CRC_interface"/>
+      <require condition="FLITF_interface"/>
+      <require Cclass="Utility" Cgroup="eeprom emulation" Csub="algo" Cvariant="FLITF"/>
+    </condition>
+    <condition id="FLASH NVM">
+      <description>EEPROM_Emulation required package for NVM</description>
+      <require condition="CRC_interface"/>
+      <require condition="ECC_interface"/>
+      <require condition="NVM_interface"/>
+      <require Cclass="Utility" Cgroup="eeprom emulation" Csub="algo" Cvariant="NVM"/>
+    </condition>
+    <condition id="Core">
+      <accept condition="FLASH FLITF"/>
+      <accept condition="FLASH NVM"/>
+    </condition>
+    <condition id="EEPROM_Emulation Config">
+      <description>STMicroelectronics Utility EEPROM_Emulation Config</description>
+    </condition>
+  </conditions>
+  <!-- This generator is launched if any component referencing this generator by 'id' is selected and the specified <gpdsc> file does not exist -->
+  <generators>
+    <!-- This generator is launched if any component referencing this generator by 'id' is selected and the specified <gpdsc> file does not exist -->
+    <generator id="eeprom_emulation_mx2codegen">
+      <description>ST Microelectronics: STM32 Cube Code Generator for utility EEPROM Emulation Pack</description>
+      <exe>
+        <command host="win">.config/gen_code.bat</command>
+        <command host="linux">.config/gen_code.sh</command>
+        <command host="mac">.config/gen_code.sh</command>
+        <!-- passing the generator name-->
+        <argument>eeprom_emulation_mx2codegen</argument>
+        <argument>$G</argument>
+        <!-- #name of the gpdsc template contained in this PACK and aligned with GPDSC name-->
+        <argument>STMicroelectronics.eeprom_emulation.gpdsc.hbs</argument>
+        <!-- Flag to indicate that this Generator is dry-run capable -->
+        <argument mode="dry-run">--dry-run</argument>
+      </exe>
+      <!-- <workingDir>$P</workingDir> -->
+      <!-- path is specified either absolute or relative to PDSC or GPDSC file. If not specified it is the project directory configured by the environment  -->
+      <gpdsc name="$P/STMicroelectronics.eeprom_emulation.gpdsc"/>
+    </generator>
+  </generators>
+  <components>
+    <component Cclass="Utility" Cgroup="eeprom emulation" Csub="algo" Cvariant="FLITF" Cversion="1.0.0">
+      <description>EEPROM_Emulation flitf algorithm</description>
+      <files>
+        <file category="source" name="core/algo/eeprom_algo_flitf.c"/>
+        <file category="header" name="core/algo/eeprom_algo_flitf.h"/>
+      </files>
+    </component>
+    <component Cclass="Utility" Cgroup="eeprom emulation" Csub="algo" Cvariant="NVM" Cversion="1.0.0">
+      <description>EEPROM_Emulation nvm algorithm</description>
+      <files>
+        <file category="source" name="core/algo/eeprom_algo_nvm.c"/>
+        <file category="header" name="core/algo/eeprom_algo_nvm.h"/>
+      </files>
+    </component>
+    <component Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_flash" Cvariant="FLITF_EDATA" condition="STM32 HAL FLASH" Cversion="1.0.0">
+      <description>EEPROM_Emulation flash flitf edata interface</description>
+      <files>
+        <file category="source" name="interface_flash/eeprom_itfflash_flitf_edata.c"/>
+        <file category="header" name="interface_flash/eeprom_itf_flash.h"/>
+      </files>
+    </component>
+    <component Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_flash" Cvariant="NVM_EDATA" condition="STM32 HAL NVM" Cversion="1.0.0">
+      <description>EEPROM_Emulation flash nvm edata interface</description>
+      <files>
+        <file category="source" name="interface_flash/eeprom_itfflash_nvm_edata.c"/>
+        <file category="header" name="interface_flash/eeprom_itf_flash.h"/>
+      </files>
+    </component>
+    <component Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_flash" Cvariant="FLASH template" Cversion="1.0.0">
+      <description>EEPROM_Emulation flash template interface</description>
+      <files>
+        <file category="source" name="interface_flash/eeprom_itfflash_template.c"/>
+        <file category="header" name="interface_flash/eeprom_itf_flash.h"/>
+      </files>
+    </component>
+    <component Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_ecc" Cvariant="ECC" Cversion="1.0.0" isDefaultVariant="true">
+      <description>EEPROM_Emulation ECC interface</description>
+      <files>
+        <file category="source" name="interface_ecc/eeprom_itfecc_bch.c"/>
+        <file category="header" name="interface_ecc/eeprom_itf_ecc.h"/>
+      </files>
+    </component>
+    <component Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_ecc" Cvariant="ECC template" Cversion="1.0.0">
+      <description>EEPROM_Emulation ECC template interface</description>
+      <files>
+        <file category="source" name="interface_ecc/eeprom_itfecc_template.c"/>
+        <file category="header" name="interface_ecc/eeprom_itf_ecc.h"/>
+      </files>
+    </component>
+    <component Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_crc" Cvariant="CRC" Cversion="1.0.0" condition="STM32 HAL CRC" isDefaultVariant="true">
+      <description>EEPROM_Emulation CRC interface</description>
+      <files>
+        <file category="source" name="interface_crc/eeprom_itfcrc_crc.c"/>
+        <file category="header" name="interface_crc/eeprom_itf_crc.h"/>
+      </files>
+    </component>
+    <component Cclass="Utility" Cgroup="eeprom emulation" Csub="itf_crc" Cvariant="CRC template" Cversion="1.0.0">
+      <description>EEPROM_Emulation CRC template interface</description>
+      <files>
+        <file category="source" name="interface_crc/eeprom_itfcrc_template.c"/>
+        <file category="header" name="interface_crc/eeprom_itf_crc.h"/>
+      </files>
+    </component>
+    <component Cvendor="STMicroelectronics" Cclass="Utility" Cgroup="eeprom emulation" Csub="core" Cversion="1.0.0" condition="Core">
+      <description>EEPROM_Emulation core module</description>
+      <files>
+        <file category="doc" name="README.md"/>
+        <file category="header" name="core/eeprom_emul_core.h"/>
+        <file category="source" name="core/eeprom_emul_core.c"/>
+        <file category="doc" name="SW_Security_Level.md"/>
+      </files>
+    </component>
+    <component generator="eeprom_emulation_mx2codegen" Cclass="Utility" Cgroup="STM32CubeMX2 Config" Csub="EEPROM_Emulation" Cversion="1.0.0" condition="EEPROM_Emulation Config">
+      <description> Code Generation for EEPROM_Emulation utility </description>
+      <environments>
+        <environment name="STM32Cube">
+          <stm32:component>
+            <utility-entry-point id="EEPROM_Emulation" name="EEPROM_Emulation" category="Storage Utility"/>
+          </stm32:component>
+        </environment>
+      </environments>
+      <files>
+        <file category="genAsset" name=".config/gen_code.bat"/>
+        <file category="genAsset" name=".config/gen_code.sh"/>
+        <file category="genAsset" name=".config/eeprom_emulation_config_parameters.json"/>
+        <file category="genAsset" name=".config/STMicroelectronics.eeprom_emulation.gpdsc.hbs"/>
+        <file category="genAsset" name=".config/template/eeprom_emul_conf_template.h.hbs"/>
+        <file category="genAsset" name=".config/template/mx_eeprom_emulation_app_template.c.hbs"/>
+        <file category="genAsset" name=".config/template/mx_eeprom_emulation_app_template.h.hbs"/>
+        <file category="genAsset" name=".config/template/helpers/eeprom_emulation_helpers.js"/>
+        <!-- License files -->
+        <file category="genAsset" name=".config/template/partials/LICENSE_partial.hbs"/>
+        <file category="genAsset" name=".config/template/license/mx_eeprom_emulation_license_template.md.hbs"/>
+      </files>
+    </component>
+  </components>
+</package>

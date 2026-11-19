@@ -1,0 +1,95 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "serialNumber": "urn:uuid:794d92f0-31e5-4d24-9ae9-118c9fc8f873",
+    "version": 1,
+    "metadata": {
+        "timestamp": "2026-05-06T15:27:17Z",
+        "tools": [
+            {
+                "vendor": "Black Duck",
+                "name": "Hub",
+                "version": "2026.1.1"
+            },
+            {
+                "vendor": "CycloneDX",
+                "name": "cyclonedx-core-java",
+                "version": "5.0.5"
+            }
+        ],
+        "authors": [
+            {
+                "name": "STMicroelectronics NV"
+            }
+        ],
+        "component": {
+            "type": "application",
+            "bom-ref": "acf04cbd-7937-47fe-a9d8-6e43087ac83f",
+            "supplier": {
+                "name": "Organization: w25q128j_Part_Drivers"
+            },
+            "name": "w25q128j_Part_Drivers",
+            "version": "2.0.1",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "BSD-3-Clause"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "BSD 3-clause \"New\" or \"Revised\" License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "df22fa3a-59e0-4703-8910-1d15aeec35b3"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "acf04cbd-7937-47fe-a9d8-6e43087ac83f"
+                }
+            ]
+        }
+    },
+    "components": [
+        {
+            "type": "library",
+            "bom-ref": "acf04cbd-7937-47fe-a9d8-6e43087ac83f---e7195772-2666-4145-8c89-3e544ffed30d",
+            "supplier": {
+                "name": "Organization: w25q128j_Part_Drivers"
+            },
+            "author": "STMicroelectronics",
+            "name": "w25q128j_Part_Drivers",
+            "version": "0.6.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "BSD-3-Clause"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "BSD 3-clause \"New\" or \"Revised\" License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "ada3365b-9c40-4678-a22e-e5f55fa315f8"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "e7195772-2666-4145-8c89-3e544ffed30d"
+                }
+            ]
+        }
+    ],
+    "dependencies": [
+        {
+            "ref": "acf04cbd-7937-47fe-a9d8-6e43087ac83f",
+            "dependsOn": [
+                "acf04cbd-7937-47fe-a9d8-6e43087ac83f---e7195772-2666-4145-8c89-3e544ffed30d"
+            ]
+        }
+    ]
+}

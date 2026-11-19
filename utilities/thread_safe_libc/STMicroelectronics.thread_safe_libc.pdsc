@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:stm32="https://developer.st.com/schemas/stm32cube/1.0.0" schemaVersion="1.7.55" xsi:noNamespaceSchemaLocation="PACK.xsd" xsi:schemaLocation="https://developer.st.com/schemas/stm32cube/1.0.0 stm32cube.xsd" Dvendor="STMicroelectronics:13" Dname="STM32*">
+  <vendor>STMicroelectronics</vendor>
+  <name>thread_safe_libc</name>
+  <environments>
+    <environment name="STM32Cube">
+      <stm32:pack type="UTILITY" friendlyName="thread_safe_libc" shortDesc="Thread_Safe_LibC utility">
+        <relocation-info parent="utilities" layer="" element=""/>
+        <compatibility>
+          <release version="2.1.0">
+            <applicable-schema schemaType="sw-configuration" schemaVersion="3.8.0"/>
+            <applicable-api-group apiType="codegen-getters">
+              <applicable-api apiType="clockAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="DmaAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="EnvVarAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="ExtiAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="hwPlatformAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="NvicAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="peripheralsResourceManagerAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="pinoutAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWConfigurationAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWProjectAPI" apiVersion="1.0.0"/>
+            </applicable-api-group>
+          </release>
+          <release version="2.0.0">
+            <applicable-schema schemaType="sw-configuration" schemaVersion="3.8.0"/>
+            <applicable-api-group apiType="codegen-getters">
+              <applicable-api apiType="clockAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="DmaAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="EnvVarAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="ExtiAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="hwPlatformAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="NvicAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="peripheralsResourceManagerAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="pinoutAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWConfigurationAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWProjectAPI" apiVersion="1.0.0"/>
+            </applicable-api-group>
+          </release>
+        </compatibility>
+      </stm32:pack>
+    </environment>
+  </environments>
+  <ECCN>
+    <ECCN-EU>NEC</ECCN-EU>
+    <ECCN-US>EAR99</ECCN-US>
+  </ECCN>
+  <description>Pack with the locking hooks documented by libc for its own thread safety</description>
+  <url>https://developer.st.com/st-pack-server/api/v1/pack/</url>
+  <supportContact>https://community.st.com/</supportContact>
+  <repository type="git">https://github.com/STMicroelectronics/stm32-util-thread-safe-libc</repository>
+  <license>LICENSE.md</license>
+  <changelogs>
+    <changelog id="Release Notes" name="Release_Notes.html"/>
+  </changelogs>
+  <releases>
+    <release version="2.1.0" date="2026-06-12">
+      Refer to Release_Notes.html for release details.
+    </release>
+    <release version="2.0.0" date="2026-03-13">
+      Refer to Release_Notes.html for release details.
+    </release>
+  </releases>
+  <keywords>
+    <keyword>STMicroelectronics</keyword>
+    <keyword>ST</keyword>
+    <keyword>STM32</keyword>
+    <keyword>utility</keyword>
+    <keyword>libc</keyword>
+    <keyword>thread</keyword>
+    <keyword>threading</keyword>
+    <keyword>mutex</keyword>
+    <keyword>lock</keyword>
+    <keyword>interrupt</keyword>
+    <keyword>FreeRTOS</keyword>
+  </keywords>
+  <conditions>
+    <condition id="GCC">
+      <description>nanolibc, usually linked by GCC compilers</description>
+      <require Tcompiler="GCC"/>
+    </condition>
+    <condition id="ARMCC">
+      <description>ARMlibc, usually linked by armclang compilers</description>
+      <require Tcompiler="ARMCC"/>
+    </condition>
+    <condition id="IAR">
+      <description>Dlib, usually linked by IAR compilers</description>
+      <require Tcompiler="IAR"/>
+    </condition>
+    <condition id="ThreadSafeLibc Config">
+      <description>STMicroelectronics Utility Thread_Safe_LibC Config</description>
+      <require Cclass="Utility" Cgroup="Thread-safe libc" Csub="libc"/>
+    </condition>
+  </conditions>
+  <generators>
+    <!-- This generator is launched if any component referencing this generator by 'id' is selected and the specified <gpdsc> file does not exist -->
+    <generator id="thread_safe_libc_mx2codegen">
+      <description>STM32Cube code generator for the Thread_Safe_LibC utility pack</description>
+      <exe>
+        <command host="win">.config/gen_code.bat</command>
+        <command host="linux">.config/gen_code.sh</command>
+        <command host="mac">.config/gen_code.sh</command>
+        <!-- passing the generator name-->
+        <argument>thread_safe_libc_mx2codegen</argument>
+        <argument>$G</argument>
+        <!-- #name of the gpdsc template contained in this PACK and aligned with GPDSC name-->
+        <argument>STMicroelectronics.thread_safe_libc.gpdsc.hbs</argument>
+        <!-- Flag to indicate that this Generator is dry-run capable -->
+        <argument mode="dry-run">--dry-run</argument>
+      </exe>
+      <!-- <workingDir>$P</workingDir> -->
+      <!-- path is specified either absolute or relative to PDSC or GPDSC file. If not specified it is the project directory configured by the environment  -->
+      <gpdsc name="$P/STMicroelectronics.thread_safe_libc.gpdsc"/>
+    </generator>
+  </generators>
+  <components>
+    <component Cclass="Utility" Cgroup="Thread-safe libc" Csub="libc" Cversion="1.1.0">
+      <description>Libc locks using predefined strategies</description>
+      <files>
+        <file category="doc" name="README.md"/>
+        <file category="doc" name="SW_Security_Level.md"/>
+        <file category="header" name="stm32_lock.h"/>
+        <file category="source" name="GCC/newlib_lock_glue.c" condition="GCC"/>
+        <file category="source" name="ARM/armlib_lock_glue.c" condition="ARMCC"/>
+        <file category="source" name="IAR/dlib_lock_glue.c" condition="IAR"/>
+      </files>
+    </component>
+    <component Cclass="Utility" Cgroup="Thread-safe libc" Csub="user template" Cversion="1.0.1">
+      <description>Libc locks using predefined strategies</description>
+      <files>
+        <file category="header" name="templates/stm32_lock_user.h" attr="config" version="1.0.1"/>
+      </files>
+    </component>
+    <component generator="thread_safe_libc_mx2codegen" Cclass="Utility" Cgroup="STM32CubeMX2 Config" Csub="thread_safe_libc" Cversion="1.1.0" condition="ThreadSafeLibc Config">
+      <description>Code Generation for Thread_Safe_LibC utility</description>
+      <environments>
+        <environment name="STM32Cube">
+          <stm32:component>
+            <utility-entry-point id="Thread_Safe_LibC" name="Thread-safe libc" category="System Utility"/>
+          </stm32:component>
+        </environment>
+      </environments>
+      <files>
+        <file category="genAsset" name=".config/gen_code.bat"/>
+        <file category="genAsset" name=".config/gen_code.sh"/>
+        <file category="genAsset" name=".config/thread_safe_libc_config_parameters.json"/>
+        <file category="genAsset" name=".config/STMicroelectronics.thread_safe_libc.gpdsc.hbs"/>
+        <!-- License files -->
+        <file category="genAsset" name=".config/template/partials/LICENSE_partial.hbs"/>
+        <file category="genAsset" name=".config/template/license/mx_thread_safe_libc_license_template.md.hbs"/>
+      </files>
+    </component>
+  </components>
+</package>

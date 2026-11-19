@@ -1,0 +1,126 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "serialNumber": "urn:uuid:675561ad-dfff-4fb1-82e7-2cdeea7e0925",
+    "version": 1,
+    "metadata": {
+        "timestamp": "2026-05-20T15:41:37Z",
+        "tools": [
+            {
+                "vendor": "Black Duck",
+                "name": "Hub",
+                "version": "2026.1.1"
+            },
+            {
+                "vendor": "CycloneDX",
+                "name": "cyclonedx-core-java",
+                "version": "5.0.5"
+            }
+        ],
+        "authors": [
+            {
+                "name": "STMicroelectronics NV"
+            }
+        ],
+        "component": {
+            "type": "application",
+            "bom-ref": "8bd7b8f2-b807-4e32-a616-3c135f556a24",
+            "supplier": {
+                "name": "Organization: FileX"
+            },
+            "name": "FileX",
+            "version": "2.1.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "MIT License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "e756ad52-6678-4f1d-ab50-e73c126cc8ca"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "8bd7b8f2-b807-4e32-a616-3c135f556a24"
+                }
+            ]
+        }
+    },
+    "components": [
+        {
+            "type": "library",
+            "bom-ref": "8bd7b8f2-b807-4e32-a616-3c135f556a24---3f8a46e7-1eec-4329-a23b-658ad5467e48",
+            "supplier": {
+                "name": "Organization: eclipse-threadx/filex"
+            },
+            "name": "eclipse-threadx/filex",
+            "version": "v6.4.2.202503_rel",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ],
+            "cpe": "cpe:2.3:a:eclipse_threadx:filex:6.4.2.202503:*:*:*:*:*:*:*",
+            "pedigree": {
+                "notes": "MIT License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "a20210fd-df3a-4199-b4fe-0959167472a1"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "3f8a46e7-1eec-4329-a23b-658ad5467e48"
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "bom-ref": "8bd7b8f2-b807-4e32-a616-3c135f556a24---4c742be2-767c-4864-8d3c-2d29d0992f8f",
+            "supplier": {
+                "name": "Organization: eclipse-threadx/filex_STM32"
+            },
+            "author": "STMicroelectronics",
+            "name": "eclipse-threadx/filex_STM32",
+            "version": "v6.4.2.202503_rel/ ST modified",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "MIT License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "212d2f23-04b7-4702-998f-dfa3560d1f6e"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "4c742be2-767c-4864-8d3c-2d29d0992f8f"
+                }
+            ]
+        }
+    ],
+    "dependencies": [
+        {
+            "ref": "8bd7b8f2-b807-4e32-a616-3c135f556a24",
+            "dependsOn": [
+                "8bd7b8f2-b807-4e32-a616-3c135f556a24---3f8a46e7-1eec-4329-a23b-658ad5467e48",
+                "8bd7b8f2-b807-4e32-a616-3c135f556a24---4c742be2-767c-4864-8d3c-2d29d0992f8f"
+            ]
+        }
+    ]
+}

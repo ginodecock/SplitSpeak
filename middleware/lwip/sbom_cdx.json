@@ -1,0 +1,130 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "serialNumber": "urn:uuid:7cf635e2-3f97-4bad-a71b-760d98a60889",
+    "version": 1,
+    "metadata": {
+        "timestamp": "2026-03-18T16:37:52Z",
+        "tools": [
+            {
+                "vendor": "Black Duck",
+                "name": "Hub",
+                "version": "2025.10.0"
+            },
+            {
+                "vendor": "CycloneDX",
+                "name": "cyclonedx-core-java",
+                "version": "5.0.5"
+            }
+        ],
+        "authors": [
+            {
+                "name": "STMicroelectronics NV"
+            }
+        ],
+        "component": {
+            "type": "application",
+            "bom-ref": "ddd8dc3b-0ea9-40eb-afce-af18b366e50d",
+            "supplier": {
+                "name": ""
+            },
+            "name": "LwIP",
+            "version": "2.0.1",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "BSD-3-Clause"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "BSD 3-clause \"New\" or \"Revised\" License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "4cfd184e-ad3b-4cfc-91a0-dbed1f1831fd"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "ddd8dc3b-0ea9-40eb-afce-af18b366e50d"
+                }
+            ]
+        }
+    },
+    "components": [
+        {
+            "type": "library",
+            "bom-ref": "247d8f9e-66d6-4466-a505-46b672d43bde",
+            "supplier": {
+                "name": "Organization: gnu"
+            },
+            "author": "Swedish Institute of Computer Science",
+            "name": "lwIP",
+            "version": "STABLE-2_2_1_RELEASE",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "BSD-3-Clause"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "BSD 3-clause \"New\" or \"Revised\" License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "40803671-18fe-4932-b028-2ff083483d0b"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "247d8f9e-66d6-4466-a505-46b672d43bde"
+                },
+                {
+                    "name": "BlackDuck-ComponentOrigin",
+                    "value": "fba8a842-4491-4576-be6d-f2421a182f27"
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "bom-ref": "e0983bd3-542a-4f99-b18a-83c3347b5496",
+            "supplier": {
+                "name": ""
+            },
+            "author": "STMicroelectronics",
+            "name": "lwIP_STM32",
+            "version": "2.0.1",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "BSD-3-Clause"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "BSD 3-clause \"New\" or \"Revised\" License"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "06d97f3d-1016-4307-96c0-519ac6d96fd9"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "e0983bd3-542a-4f99-b18a-83c3347b5496"
+                }
+            ]
+        }
+    ],
+    "dependencies": [
+        {
+            "ref": "ddd8dc3b-0ea9-40eb-afce-af18b366e50d",
+            "dependsOn": [
+                "247d8f9e-66d6-4466-a505-46b672d43bde",
+                "e0983bd3-542a-4f99-b18a-83c3347b5496"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,96 @@
+{{!--
+  ******************************************************************************
+  * file           : mx_phy_template.c.hbs
+  * brief          : Implementation of generic ethernet PHY interface for LAN8742.
+  ******************************************************************************
+  * attention
+  *
+  * Copyright (c) 2026 STMicroelectronics.
+  * All rights reserved.
+  *
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
+  *
+  ******************************************************************************
+--}}
+{{assign 'lan8742_instances' (@root.SWConfigurationAPI.getInstances "STMicroelectronics::Board Part:STM32CubeMX2 Config:LAN8742")~}}
+/**
+  ******************************************************************************
+  * file           : mx_phy.c
+  * brief          : Implementation of generic ethernet PHY interface for LAN8742.
+  ******************************************************************************
+  * attention
+  *
+  * Copyright (c) {{year}} STMicroelectronics.
+  * All rights reserved.
+  *
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
+  *
+  ******************************************************************************
+  */
+{{#if (get 'ethPort')}}
+{{assign 'port' (get 'ethPort')}}
+{{assign 'index' (get 'lan8742Index')}}
+
+/* Includes ------------------------------------------------------------------*/
+#include "mx_phy{{@root.port}}.h"
+
+/* Private defines -----------------------------------------------------------*/
+/* Private typedef -----------------------------------------------------------*/
+/* Private function prototypes -----------------------------------------------*/
+
+/**
+ * @brief Retrieve the current link mode of PHY{{@root.port}}.
+ * @param[out] p_link Pointer to a mx_phy_link_mode_t structure to receive the link mode information.
+ */
+static void mx_phy{{@root.port}}_get_link_mode(mx_phy_link_mode_t *p_link);
+
+/* Private variables ---------------------------------------------------------*/
+
+/**
+ * @brief Static handle for the LAN8742 PHY{{@root.port}} instance.
+ *
+ * This object maintains the state and configuration for the LAN8742 PHY hardware
+ * used by this interface implementation.
+ */
+static lan8742_obj_t phy_handle_{{@root.port}};
+
+/**
+ * @brief Static instance of the PHY interface for PHY{{@root.port}} (LAN8742).
+ *
+ * This structure provides the function pointer(s) for interacting with the PHY{{@root.port}} hardware.
+ * It is returned by mx_phy{{@root.port}}_get_interface().
+ */
+static mx_phy_interface_t phy_interface_{{@root.port}} = {
+  .get_link_mode = mx_phy{{@root.port}}_get_link_mode
+};
+
+/* Private Functions Definition ----------------------------------------------*/
+
+static void mx_phy{{@root.port}}_get_link_mode(mx_phy_link_mode_t *p_link)
+{
+  mx_lan8742_get_link_mode(&phy_handle_{{@root.port}}, p_link);
+}
+
+/* Functions Definition ------------------------------------------------------*/
+
+mx_phy_status_t mx_phy{{@root.port}}_init(void)
+{
+  uint32_t dev_id = LAN8742_{{@root.index}};
+  return mx_lan8742_init(&phy_handle_{{@root.port}}, dev_id);
+}
+
+mx_phy_status_t mx_phy{{@root.port}}_deinit(void)
+{
+  return mx_lan8742_deinit(&phy_handle_{{@root.port}});
+}
+
+mx_phy_interface_t* mx_phy{{@root.port}}_get_interface(void)
+{
+  return &phy_interface_{{@root.port}};
+}
+
+{{/if}}

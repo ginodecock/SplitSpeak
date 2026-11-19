@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "version": "0.0.1",
+  "componentid": "::Utility:STM32CubeMX2 Config:thread_safe_libc",
+  "type": "object",
+  "grammarVersion": "3.8.0",
+  "license": "Copyright (c) 2026 STMicroelectronics",
+  "properties": {
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "type": "object",
+          "title": "General information",
+          "description": "Overview and requirements for the Thread Safe LibC utility.",
+          "properties": {
+            "description": {
+              "title": "Description",
+              "type": "string",
+              "actions": [
+                {
+                  "type": "disable",
+                  "condition": "true",
+                  "message": "The overview and requirements are read-only."
+                }
+              ],
+              "default": "This utility enables thread-safe support for the C library on STM32. It provides lock integration for ARM (armlib), GCC/newlib, and IAR (DLib), with bare-metal or FreeRTOS locking strategies configured in stm32_lock.h. It protects malloc, other libc internals, and C++ static initialization. No direct user API is exposed."
+            },
+            "recommendation": {
+              "title": "Mandatory requirements",
+              "type": "string",
+              "actions": [
+                {
+                  "type": "disable",
+                  "condition": "true",
+                  "message": "The requirements are read-only."
+                },
+                {
+                  "type": "warning",
+                  "condition": "true",
+                  "message": "Manual toolchain setting updates are required after MX2 code generation.\nThe generated project does not compile by default because the required runtime-library integration settings are not applied automatically.\nFor IAR: enable thread support in library so DLib uses the generated locking hooks.\nFor GCC: remove any explicit -lc option from the link flags to avoid forcing libc manually.\nSee the Thread Safe LibC online documentation for the detailed post-generation steps needed to make the generated code build and run correctly."
+                }
+              ],
+              "default": "The generated code does not compile by default after STM32CubeMX2 code generation because the required runtime-library integration settings are not applied automatically. Additional manual toolchain updates are required: for IAR, enable thread support in library; for GCC, remove any explicit -lc option from the link flags. Check the Thread Safe LibC online documentation for the detailed post-generation steps needed to make the generated code build and run correctly.",
+              "description": "Post-generation actions required to complete the Thread Safe LibC integration."
+            }
+          }
+        },
+        "basic": {
+          "title": "Main features",
+          "type": "object",
+          "properties": {
+            "locking_strategy": {
+              "title": "Locking strategy",
+              "type": "string",
+              "default": "BaremetalDeny",
+              "oneOf": [
+                {
+                  "title": "User locks",
+                  "const": "User"
+                },
+                {
+                  "title": "Baremetal allow",
+                  "const": "BaremetalAllow",
+                  "actions": [
+                    {
+                      "type": "disable",
+                      "condition": "$get('swproject.hasRTOSenabled')",
+                      "message": "The baremetal allow strategy is unavailable when FreeRTOS is enabled."
+                    }
+                  ]
+                },
+                {
+                  "title": "Baremetal deny",
+                  "const": "BaremetalDeny",
+                  "actions": [
+                    {
+                      "type": "disable",
+                      "condition": "$get('swproject.hasRTOSenabled')",
+                      "message": "The baremetal deny strategy is unavailable when FreeRTOS is enabled."
+                    }
+                  ]
+                },
+                {
+                  "title": "FreeRTOS allow",
+                  "const": "FreeRTOSAllow",
+                  "actions": [
+                    {
+                      "type": "enable",
+                      "condition": "$get('swproject.hasRTOSenabled')",
+                      "message": "The FreeRTOS allow strategy is available when FreeRTOS is enabled."
+                    }
+                  ]
+                },
+                {
+                  "title": "FreeRTOS deny",
+                  "const": "FreeRTOSDeny",
+                  "actions": [
+                    {
+                      "type": "enable",
+                      "condition": "$get('swproject.hasRTOSenabled')",
+                      "message": "The FreeRTOS deny strategy is available when FreeRTOS is enabled."
+                    }
+                  ]
+                }
+              ],
+              "description": "Select how the C library is protected for thread-safe access. Choose a strategy: User locks (custom lock implementation provided by the user; a template file, 'stm32_lock_user.h', is generated in the 'Utility' folder), Baremetal allow (allows use in ISRs by disabling interrupts; may increase latency), Baremetal deny (disallows use in ISRs; calling it from an ISR intentionally blocks), FreeRTOS allow (uses FreeRTOS critical sections, including the ISR variant with limited nesting), FreeRTOS deny (suspends all tasks for exclusive access; not allowed in ISRs)."
+            }
+          }
+        }
+      }
+    }
+  }
+}

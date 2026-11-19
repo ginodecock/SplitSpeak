@@ -1,0 +1,194 @@
+{
+  "componentid": "::Board Part:STM32CubeMX2 Config:LAN8742",
+  "type": "object",
+  "grammarVersion": "3.7.0",
+  "license": "Copyright (c) 2026 STMicroelectronics",
+  "properties": {
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "title": "LAN8742 configuration",
+          "type": "object",
+          "properties": {
+            "labels": {
+              "type": "array",
+              "title": "SW Label for parts objects",
+              "description": "Labels allow to create aliases inside mx_lan8742.h file for the object ID and object getter function. These aliases can be used on application side.",
+              "items": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 32,
+                "unique": "project",
+                "default": "",
+                "actions": [
+                  {
+                    "type": "error",
+                    "condition": "!/^[A-Za-z_][A-Za-z0-9_]*$/.test($value)",
+                    "message": "Name must be a valid C identifier: start with a letter or underscore, and contain only letters, digits, or underscores."
+                  }
+                ]
+              }
+            },
+            "interface": {
+              "title": "Interface selection",
+              "description": "Select the Interface to be configured",
+              "type": "string",
+              "oneOf": [
+                {
+                  "const": "ETH_MDIO",
+                  "title": "ETH_MDIO"
+                },
+                {
+                  "const": "Custom",
+                  "title": "Custom"
+                }
+              ],
+              "default": "ETH_MDIO",
+              "actions": [
+                {
+                  "type": "info",
+                  "condition": "$info.interface === 'Custom'",
+                  "message": "With the custom interface, no resources can be selected, no code is generated, but IO templates are copied into the project. You must fill them to match your use case."
+                }
+              ]
+            }
+          }
+        },
+        "resourcesAllocation": {
+          "title": "IO layer configuration",
+          "type": "object",
+          "properties": {
+            "ethCfg": {
+              "type": "object",
+              "description": "eth Interface to communicate with the LAN8742 Ethernet PHY.",
+              "title": "ETH MDIO Interface Configuration",
+              "actions": [
+                {
+                  "type": "include",
+                  "condition": "$info.interface === 'ETH_MDIO'"
+                }
+              ],
+              "properties": {
+                "ethInstance": {
+                  "type": "object",
+                  "title": "eth Instance",
+                  "description": "The eth peripheral must be configured first in HAL eth configuration panel",
+                  "objectType": "bind.peripheral.config",
+                  "criteria": {
+                    "peripheralType": [
+                      "eth"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "type": "error",
+                      "condition": "!$resourcesAllocation.ethCfg.ethInstance?.selection",
+                      "message": "Please select an ETH instance configured in the Peripherals configuration panel."
+                    }
+                  ]
+                },
+                "ETH_Port": {
+                  "type": "integer",
+                  "title": "Ethernet Port",
+                  "description": "Ethernet Port to access the LAN8742 Ethernet PHY",
+                  "display_format": [
+                    "dec"
+                  ],
+                  "minimum": 0,
+                  "maximum": 255,
+                  "default": 1
+                },
+                "MDIO_address": {
+                  "type": "integer",
+                  "title": "PHY Address",
+                  "description": "PHY Address to acces the LAN8742 Ethernet PHY",
+                  "display_format": [
+                    "dec"
+                  ],
+                  "minimum": 0,
+                  "maximum": 31,
+                  "default": 0,
+                  "actions":
+                  [
+                    {
+                      "type": "info",
+                      "condition": "true",
+                      "message": "0 to 31 are valid PHY addresses on MDIO bus. If PHY address discovery is enabled, this value is ignored."
+                    }
+                  ]
+                },
+                "resetPinIsEnabled": {
+                  "title": "Enable Hardware Reset",
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Used to hard reset the part. If enabled, please select a GPIO configured as an output."
+                },
+                "lan8742_rst_pin": {
+                  "title": "RST PIN Configuration",
+                  "type": "object",
+                  "objectType": "bind.gpio.config",
+                  "description": "The GPIO pin must be configured as an output in HAL GPIO configuration panel",
+                  "actions": [
+                    {
+                      "type": "include",
+                      "condition": "$resourcesAllocation.ethCfg.resetPinIsEnabled"
+                    },
+                    {
+                      "type": "error",
+                      "condition": "!$resourcesAllocation.ethCfg.lan8742_rst_pin?.selection",
+                      "message": "Please select a GPIO pin configured as output in HAL GPIO configuration panel."
+                    }
+                  ],
+                  "pins": {
+                    "resetpin": {
+                      "title": "RST PIN",
+                      "constraints": {
+                        "mode": {
+                          "const": "output"
+                        }
+                      }
+                    }
+                  }
+                },
+                "interruptIsEnabled": {
+                  "title": "Enable EXTI Interrupt",
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Used to control the part in interrupt mode. If enabled, please select the GPIO with EXTI trigger."
+                },
+                "extiCfg": {
+                  "title": "Exti Configuration",
+                  "type": "object",
+                  "objectType": "bind.gpio.config",
+                  "description": "The GPIO pin must be configured as input in HAL GPIO configuration panel",
+                  "actions": [
+                    {
+                      "type": "include",
+                      "condition": "$resourcesAllocation.ethCfg.interruptIsEnabled"
+                    },
+                    {
+                      "type": "error",
+                      "condition": "!$resourcesAllocation.ethCfg.extiCfg?.selection",
+                      "message": "Please select a GPIO pin configured as input in HAL GPIO configuration panel."
+                    }
+                  ],
+                  "pins": {
+                    "extipin": {
+                      "title": "Exti PIN",
+                      "constraints": {
+                        "mode": {
+                          "const": "input"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

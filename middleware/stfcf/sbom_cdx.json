@@ -1,0 +1,95 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "serialNumber": "urn:uuid:df30452c-a8f9-4695-9d23-b663d1233bdc",
+    "version": 1,
+    "metadata": {
+        "timestamp": "2026-05-06T10:11:26Z",
+        "tools": [
+            {
+                "vendor": "Black Duck",
+                "name": "Hub",
+                "version": "2026.1.1"
+            },
+            {
+                "vendor": "CycloneDX",
+                "name": "cyclonedx-core-java",
+                "version": "5.0.5"
+            }
+        ],
+        "authors": [
+            {
+                "name": "STMicroelectronics NV"
+            }
+        ],
+        "component": {
+            "type": "application",
+            "bom-ref": "6444bc76-89f8-49b3-a598-1f581399c545",
+            "supplier": {
+                "name": "Organization: STFCF"
+            },
+            "name": "STFCF",
+            "version": "2.1.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "Apache-2.0"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "Apache License 2.0"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "5df0a732-a807-423b-b99c-0e6d3452d473"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "6444bc76-89f8-49b3-a598-1f581399c545"
+                }
+            ]
+        }
+    },
+    "components": [
+        {
+            "type": "library",
+            "bom-ref": "6444bc76-89f8-49b3-a598-1f581399c545---80ac4ee6-d1d3-4c8d-99d9-990573062c18",
+            "supplier": {
+                "name": "Organization: STFCF"
+            },
+            "author": "STMicroelectronics",
+            "name": "STFCF",
+            "version": "2.1.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "Apache-2.0"
+                    }
+                }
+            ],
+            "pedigree": {
+                "notes": "Apache License 2.0"
+            },
+            "properties": [
+                {
+                    "name": "BlackDuck-Component",
+                    "value": "95d14e4d-027b-4f12-8a40-7be4569d43de"
+                },
+                {
+                    "name": "BlackDuck-ComponentVersion",
+                    "value": "80ac4ee6-d1d3-4c8d-99d9-990573062c18"
+                }
+            ]
+        }
+    ],
+    "dependencies": [
+        {
+            "ref": "6444bc76-89f8-49b3-a598-1f581399c545",
+            "dependsOn": [
+                "6444bc76-89f8-49b3-a598-1f581399c545---80ac4ee6-d1d3-4c8d-99d9-990573062c18"
+            ]
+        }
+    ]
+}

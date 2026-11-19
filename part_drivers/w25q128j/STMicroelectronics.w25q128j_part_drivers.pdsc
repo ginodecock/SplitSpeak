@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns:stm32="https://developer.st.com/schemas/stm32cube/1.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" schemaVersion="1.7.55" xsi:noNamespaceSchemaLocation="PACK.xsd" xsi:schemaLocation="https://developer.st.com/schemas/stm32cube/1.0.0 stm32cube.xsd">
+  <vendor>STMicroelectronics</vendor>
+  <name>w25q128j_part_drivers</name>
+  <description>W25Q128J Part Drivers SW Pack</description>
+  <url>https://developer.st.com/st-pack-server/api/v1/pack/</url>
+  <repository type="git">https://github.com/STMicroelectronics/stm32-w25q128j-part-drivers</repository>
+  <license>LICENSE.md</license>
+  <environments>
+    <environment name="STM32Cube">
+      <stm32:pack type="PARTDRV" friendlyName="w25q128j" shortDesc="w25q128j part driver">
+        <relocation-info parent="part_drivers" layer="" element=""/>
+        <compatibility>
+          <release version="2.1.0">
+            <applicable-schema schemaType="sw-configuration" schemaVersion="3.7.0"/>
+            <applicable-api-group apiType="codegen-getters">
+              <applicable-api apiType="pinoutAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWConfigurationAPI" apiVersion="1.0.0"/>
+            </applicable-api-group>
+          </release>
+          <release version="2.0.0">
+            <applicable-schema schemaType="sw-configuration" schemaVersion="3.7.0"/>
+            <applicable-api-group apiType="codegen-getters">
+              <applicable-api apiType="pinoutAPI" apiVersion="1.0.0"/>
+              <applicable-api apiType="SWConfigurationAPI" apiVersion="1.0.0"/>
+            </applicable-api-group>
+          </release>
+        </compatibility>
+      </stm32:pack>
+    </environment>
+  </environments>
+  <ECCN>
+    <ECCN-EU>NEC</ECCN-EU>
+    <ECCN-US>EAR99</ECCN-US>
+  </ECCN>
+  <changelogs>
+    <changelog id="Release Notes" name="Release_Notes.html"/>
+  </changelogs>
+  <releases>
+    <release version="2.1.0" date="2026-05-04">
+      Refer to Release_Notes.md for release details.
+    </release>
+    <release version="2.0.0" date="2026-02-17">
+      Refer to Release_Notes.md for release details.
+    </release>
+  </releases>
+  <keywords>
+    <keyword>ST</keyword>
+    <keyword>STMicroelectronics Board Part Package</keyword>
+    <keyword>Parts</keyword>
+    <keyword>Drivers</keyword>
+    <keyword>W25Q128J</keyword>
+    <keyword>SPI</keyword>
+    <keyword>Memory</keyword>
+  </keywords>
+  <conditions>
+    <condition id="W25Q128J Core Condition">
+      <description>STMicroelectronics W25Q128J Core Driver</description>
+      <require Cclass="Device" Cgroup="STM32 HAL" Csub="SPI"/>
+    </condition>
+    <condition id="W25Q128J CFG Condition">
+      <description>STMicroelectronics configuration for W25Q128J part driver</description>
+    </condition>
+  </conditions>
+  <generators>
+    <generator id="w25q128j_mx2codegen">
+      <description>STMicroelectronics: STM32 Cube Code Generator for W25Q128J Drivers Pack</description>
+      <exe>
+        <command host="win">.config/gen_code.bat</command>
+        <command host="linux">.config/gen_code.sh</command>
+        <command host="mac">.config/gen_code.sh</command>
+        <argument>w25q128j_mx2codegen</argument>
+        <argument>$G</argument>
+        <argument>STMicroelectronics.w25q128j_part_drivers.gpdsc.hbs</argument>
+        <argument mode="dry-run">--dry-run</argument>
+      </exe>
+      <gpdsc name="$P/STMicroelectronics.w25q128j_part_drivers.gpdsc"/>
+    </generator>
+  </generators>
+  <components>
+    <component Cvendor="STMicroelectronics" Cclass="Board Part" Cgroup="Memory" Csub="W25Q128J Core" Cversion="1.2.0" condition="W25Q128J Core Condition">
+      <description>Driver for W25Q128J SPI memory</description>
+      <files>
+        <file category="doc" name="README.md"/>
+        <file category="doc" name="SW_Security_Level.md"/>
+        <file category="header" name="w25q128j.h"/>
+        <file category="source" name="w25q128j.c"/>
+      </files>
+    </component>
+    <component generator="w25q128j_mx2codegen" Cclass="Board Part" Cgroup="STM32CubeMX2 Config" Csub="W25Q128J" Cversion="1.0.0" condition="W25Q128J CFG Condition" maxInstances="10">
+      <description>W25Q128J STM32CubeMX2 Config</description>
+      <environments>
+        <environment name="STM32Cube">
+          <stm32:component>
+            <supported-part-types>
+              <supported-part-type Hvendor="Winbond" Hname="W25Q128JV" Hvariant="W25Q128JVPIQ"/>
+            </supported-part-types>
+          </stm32:component>
+        </environment>
+      </environments>
+      <files>
+        <file category="genAsset" name=".config/gen_code.bat"/>
+        <file category="genAsset" name=".config/gen_code.sh"/>
+        <file category="genAsset" name=".config/STMicroelectronics.w25q128j_part_drivers.gpdsc.hbs"/>
+        <file category="genAsset" name=".config/template/mx_w25q128j_template.h.hbs"/>
+        <file category="genAsset" name=".config/template/mx_w25q128j_template.c.hbs"/>
+        <file category="genAsset" name=".config/template/license/mx_w25q128j_part_drivers_license_template.md.hbs"/>
+        <file category="genAsset" name=".config/mx_w25q128j_parameters.json"/>
+      </files>
+    </component>
+  </components>
+</package>
