@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>README</title>
+  <title>SplitSpeak</title>
   <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -1492,170 +1492,217 @@ margin-right: auto;
 text-align: center;
 }
 </style>
+<style type="text/css">
+table{border-collapse:collapse;width:auto;margin:calc(1.5*var(--universal-margin)) var(--universal-margin);font-size:0.95rem;}
+th,td{border:1px solid var(--border-color);padding:0.35rem 0.6rem;text-align:left;vertical-align:top;}
+th{background:#eaf6fd;}
+pre{background:#f5f7f9;border:1px solid var(--border-color);border-radius:var(--universal-border-radius);padding:1em;overflow-x:auto;line-height:1.3;}
+code{background:#f5f7f9;padding:0 0.25em;border-radius:var(--universal-border-radius);}
+</style>
 </head>
 <body>
 <p><img role="img" aria-label="STM32 Subbrand Logo" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI0LjEuMSwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHdpZHRoPSIzMDBweCIgaGVpZ2h0PSIzMDBweCIgdmlld0JveD0iMCAwIDMwMCAzMDAiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDMwMCAzMDA7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbDojM0NCNEU2O30KCS5zdDF7ZmlsbDojRkZGRkZGO30KPC9zdHlsZT4KPGc+Cgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMzAwLDE1MEwzMDAsMTUwYzAtMi41LTAuMS01LTAuMi03LjVjMC0wLjgtMC4xLTEuNy0wLjItMi41Yy0wLjEtMS42LTAuMi0zLjMtMC40LTQuOWMtMC4xLTEtMC4yLTItMC4zLTMKCQljLTAuMi0xLjQtMC4zLTIuOS0wLjYtNC4zYy0wLjItMS4xLTAuMy0yLjEtMC41LTMuMmMtMC4yLTEuNC0wLjUtMi43LTAuNy00Yy0wLjItMS4xLTAuNS0yLjItMC43LTMuM2MtMC4zLTEuMy0wLjYtMi41LTAuOS0zLjgKCQljLTAuMy0xLjEtMC42LTIuMi0wLjktMy4zYy0wLjMtMS4yLTAuNy0yLjQtMS0zLjZjLTAuMy0xLjEtMC43LTIuMi0xLjEtMy4zYy0wLjQtMS4yLTAuOC0yLjMtMS4yLTMuNWMtMC40LTEuMS0wLjgtMi4yLTEuMi0zLjMKCQljLTAuNC0xLjEtMC45LTIuMi0xLjMtMy4zYy0wLjUtMS4xLTAuOS0yLjItMS40LTMuM2MtMC41LTEuMS0wLjktMi4yLTEuNC0zLjJjLTAuNS0xLjEtMS0yLjItMS41LTMuM2MtMC41LTEtMS0yLTEuNS0zLjEKCQljLTAuNi0xLjEtMS4xLTIuMi0xLjctMy4yYy0wLjUtMS0xLjEtMS45LTEuNy0yLjljLTAuNi0xLjEtMS4yLTIuMS0xLjktMy4yYy0wLjYtMC45LTEuMi0xLjktMS44LTIuOGMtMC43LTEuMS0xLjQtMi4xLTIuMS0zLjEKCQljLTAuNi0wLjktMS4yLTEuNy0xLjktMi42Yy0wLjgtMS0xLjUtMi4xLTIuMi0zLjFjLTAuNi0wLjgtMS4zLTEuNi0xLjktMi41Yy0wLjgtMS0xLjYtMi0yLjUtMy4xYy0wLjYtMC44LTEuMy0xLjUtMS45LTIuMgoJCWMtMC45LTEtMS44LTItMi43LTMuMWMwLDAtMC4xLTAuMS0wLjItMC4ybDAsMGMtMTEuMi0xMi4xLTI0LjMtMjIuNS0zOS0zMC40bDAsMGMwLDAsMCwwLDAsMGMtMi40LTEuMy00LjktMi42LTcuNC0zLjcKCQljLTAuOC0wLjQtMS41LTAuNy0yLjMtMS4xYy0xLjgtMC44LTMuNi0xLjYtNS40LTIuM2MtMC45LTAuNC0xLjgtMC43LTIuNy0xLjFjLTEuOC0wLjctMy43LTEuNC01LjYtMmMtMC44LTAuMy0xLjctMC42LTIuNS0wLjgKCQljLTIuNi0wLjgtNS4zLTEuNi04LTIuM2MwLDAtMC4xLDAtMC4xLDBjLTIuNy0wLjctNS41LTEuMy04LjMtMS45Yy0wLjktMC4yLTEuNy0wLjMtMi42LTAuNWMtMi0wLjMtNC0wLjctNi0wLjkKCQljLTEtMC4yLTItMC4zLTMtMC40Yy0yLTAuMi00LTAuNC02LjEtMC42Yy0wLjktMC4xLTEuOC0wLjItMi43LTAuMkMxNTUuOSwwLjEsMTUzLDAsMTUwLDBjLTI3LjgsMC01My43LDcuNi03NiwyMC43CgkJYy0wLjcsMC40LTEuNSwwLjgtMi4yLDEuM2MtNy40LDQuNi0xNC40LDkuOC0yMC45LDE1LjVjLTIuMywyLjEtNC43LDQuMi02LjksNi40Yy0yLjIsMi4yLTQuMyw0LjUtNi40LDYuOQoJCWMtNC4zLDQuOC04LjMsOS45LTExLjksMTUuM2MtMC4yLDAuMi0wLjMsMC41LTAuNSwwLjdjLTEuOSwyLjgtMy42LDUuNy01LjMsOC42Yy0wLjksMS43LTEuOSwzLjQtMi44LDUKCQljLTYuMywxMi4xLTExLjEsMjUtMTMuOSwzOC43Yy0wLjIsMC45LTAuMywxLjgtMC41LDIuN0MwLjksMTMxLDAsMTQwLjQsMCwxNTBsMCwwbDAsMGMwLDgyLjksNjcuMiwxNTAsMTUwLDE1MAoJCWMyLjYsMCw1LjItMC4xLDcuNy0wLjJjMTYuNC0wLjgsMzItNC4zLDQ2LjUtMTBjMi42LTEsNS4yLTIuMSw3LjctMy4zYzQuOC0yLjIsOS41LTQuNiwxNC4xLTcuM2MxLjctMSwzLjQtMi4xLDUuMS0zLjIKCQljNC40LTIuOCw4LjYtNS45LDEyLjctOS4xYzQuMy0zLjQsOC40LTcsMTIuMi0xMC45YzItMiwzLjktNCw1LjctNmMyLjUtMi44LDQuOS01LjcsNy4yLTguN2MyLjItMi44LDQuMy01LjcsNi4yLTguOAoJCWMyLTMsMy45LTYuMiw1LjctOS4zQzI5MywyMDEuNSwzMDAsMTc2LjYsMzAwLDE1MEMzMDAsMTUwLDMwMCwxNTAsMzAwLDE1MEMzMDAsMTUwLDMwMCwxNTAsMzAwLDE1MHoiLz4KCTxnPgoJCTxnPgoJCQk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMjQwLjYsODcuMmMxNS43LTE0LDI4LjEtNTMsMTQuMi03My40Yy0yMC4xLTI5LjYtNjcuMSw0Ni40LTczLjYsNTljLTEuNi00LjUtNS41LTEwLjMtMTAuMi0xMS41CgkJCQljLTMuNiwzLjYtMy43LDExLTIuNywxNS4yQzE1NC42LDYzLjksOTgsMzkuMiw3OC43LDU0LjJjLTMuOCwyLjktMi45LDguOC0yLjksOC44YzIuMywyMS4xLDI1LjIsNTYuNiw0Ni44LDU0LjgKCQkJCWMtMTYuOSwyMy4xLTE5LjEsNjMuMSwyNCw2Mi4yYzI5LjgtMC43LDMzLjMtMjcuNCwzOS4xLTUxLjZjMS44LDEwLjYsNy4zLDI3LjQsMTIuMiwzMy4yYzItOC42LTEuNi0yNC4zLTUuNi0zNC43CgkJCQljMTguMiwyMC4xLDQ0LDQ3LjQsNjkuNCwxNy4zQzI4MywxMTguOSwyNjUuMyw5OS43LDI0MC42LDg3LjJ6Ii8+CgkJPC9nPgoJPC9nPgoJPGc+CgkJPHBhdGggY2xhc3M9InN0MSIgZD0iTTU1LjYsMjMzdjEuNGMwLDQuMywxLjIsNy4xLDYuMSw3LjFjMi44LDAsNS41LTEuOCw1LjUtNS43YzAtNC4yLTIuMS01LjctOC4yLTcuOGMtOC4yLTIuOC0xMi02LjItMTItMTMuOQoJCQljMC04LjksNS41LTEzLjUsMTQuMi0xMy41YzguMiwwLDE0LjIsMy42LDE0LjIsMTIuM3YxLjNoLTguOWMwLTQuMy0xLjUtNi44LTUtNi44Yy00LjIsMC01LjMsMi42LTUuMyw1LjNjMCwyLjgsMC44LDQuNiw0LjgsNi4yCgkJCWw3LjEsMy4xYzcsMyw4LjcsNi41LDguNywxMi4xYzAsOS43LTUuOSwxNC4xLTE2LDE0LjFjLTEwLjUsMC0xNC42LTQuOS0xNC42LTEzLjRWMjMzQzQ2LjMsMjMzLDU1LjYsMjMzLDU1LjYsMjMzeiIvPgoJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0xMDguMywyMDEuNHY3LjZoLTEwdjM4LjNIODlWMjA5SDc5di03LjZIMTA4LjN6Ii8+CgkJPHBhdGggY2xhc3M9InN0MSIgZD0iTTExMi41LDIwMS40aDEzLjhsNi41LDMyLjRoMC4xbDYuNi0zMi40aDEzLjd2NDUuOWgtOC41di0zNi42aC0wLjFsLTguMiwzNi42aC03LjJsLTguMi0zNi42SDEyMXYzNi42aC04LjUKCQkJVjIwMS40eiIvPgoJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0xNjguMiwyMjEuNmgyLjhjNC44LDAsNy0zLjUsNy04LjFjMC00LjItMS41LTcuNi01LjktNy42Yy02LDAtNi41LDUuNS02LjUsOC45aC01LjcKCQkJYzAtNy44LDMuNy0xMy4xLDEyLjEtMTMuMWM5LjUsMCwxMS43LDYuOCwxMS43LDExLjhjMCw0LjYtMi4zLDguNi03LjEsOS44djAuMWM1LjEsMSw4LjQsNC4zLDguNCwxMC42YzAsOC4zLTQuMiwxNC4xLTEyLjksMTQuMQoJCQljLTEyLjIsMC0xMi45LTEwLjctMTIuOS0xMi43di0wLjZoNS43YzAsNC4yLDIsOSw3LjMsOWMzLjMsMCw3LjMtMS43LDcuMy05LjRjMC01LjMtMi42LTguNy04LjItOC43aC0yLjlWMjIxLjZ6Ii8+CgkJPHBhdGggY2xhc3M9InN0MSIgZD0iTTIxNS42LDI0Ny4zaC0yNS40YzAtOC41LDQuOC0xNC4yLDkuOC0xOC42bDMuNy0zLjFjMy43LTMuMSw2LTUuOSw2LTEwLjljMC0zLjktMS43LTguMi02LjYtOC4yCgkJCWMtNywwLTcuMiw3LjMtNy4yLDkuOGgtNS43YzAtOC42LDMuNi0xNC41LDEyLjktMTQuNWMxMC41LDAsMTIuMiw4LjIsMTIuMiwxMi4xYzAsNy0yLjksMTAuNi04LDE1bC02LjQsNS42CgkJCWMtMi41LDIuMS00LjMsNC44LTUsNy44aDE5LjVMMjE1LjYsMjQ3LjNMMjE1LjYsMjQ3LjN6Ii8+Cgk8L2c+CjwvZz4KPC9zdmc+Cg==" width="50" alt="STM32 Subbrand Logo" /></p>
-<h1 id="example-lwip_sntp_client_freertos"><strong>Example:
-<em>lwip_sntp_client_freertos</em></strong></h1>
-<p><strong>Example version:</strong> 2.0.3</p>
-<p><a href="https://dev.st.com/stm32cube-docs/examples/arch-v1/en/index.html" title="An offline version is also available in the STM32Cube firmware package."><img role="img" aria-label="User Manual" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTM2IiBoZWlnaHQ9IjIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9InJlYWQgdGhlOiBVc2VyIE1hbnVhbCI+PHRpdGxlPnJlYWQgdGhlOiBVc2VyIE1hbnVhbDwvdGl0bGU+PGxpbmVhckdyYWRpZW50IGlkPSJzIiB4Mj0iMCIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2JiYiIgc3RvcC1vcGFjaXR5PSIuMSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1vcGFjaXR5PSIuMSIvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSJyIj48cmVjdCB3aWR0aD0iMTM2IiBoZWlnaHQ9IjIwIiByeD0iMyIgZmlsbD0iI2ZmZiIvPjwvY2xpcFBhdGg+PGcgY2xpcC1wYXRoPSJ1cmwoI3IpIj48cmVjdCB3aWR0aD0iNTciIGhlaWdodD0iMjAiIGZpbGw9IiM1NTUiLz48cmVjdCB4PSI1NyIgd2lkdGg9Ijc5IiBoZWlnaHQ9IjIwIiBmaWxsPSIjMDA3ZWM2Ii8+PHJlY3Qgd2lkdGg9IjEzNiIgaGVpZ2h0PSIyMCIgZmlsbD0idXJsKCNzKSIvPjwvZz48ZyBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iVmVyZGFuYSxHZW5ldmEsRGVqYVZ1IFNhbnMsc2Fucy1zZXJpZiIgdGV4dC1yZW5kZXJpbmc9Imdlb21ldHJpY1ByZWNpc2lvbiIgZm9udC1zaXplPSIxMTAiPjx0ZXh0IGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIyOTUiIHk9IjE1MCIgZmlsbD0iIzAxMDEwMSIgZmlsbC1vcGFjaXR5PSIuMyIgdHJhbnNmb3JtPSJzY2FsZSguMSkiIHRleHRMZW5ndGg9IjQ3MCI+cmVhZCB0aGU8L3RleHQ+PHRleHQgeD0iMjk1IiB5PSIxNDAiIHRyYW5zZm9ybT0ic2NhbGUoLjEpIiBmaWxsPSIjZmZmIiB0ZXh0TGVuZ3RoPSI0NzAiPnJlYWQgdGhlPC90ZXh0Pjx0ZXh0IGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSI5NTUiIHk9IjE1MCIgZmlsbD0iIzAxMDEwMSIgZmlsbC1vcGFjaXR5PSIuMyIgdHJhbnNmb3JtPSJzY2FsZSguMSkiIHRleHRMZW5ndGg9IjY5MCI+VXNlciBNYW51YWw8L3RleHQ+PHRleHQgeD0iOTU1IiB5PSIxNDAiIHRyYW5zZm9ybT0ic2NhbGUoLjEpIiBmaWxsPSIjZmZmIiB0ZXh0TGVuZ3RoPSI2OTAiPlVzZXIgTWFudWFsPC90ZXh0PjwvZz48L3N2Zz4=" alt="User Manual" /></a></p>
-<p>How to run an SNTP client application using the LwIP stack and
-FreeRTOS.<br />
-The SNTP client synchronizes the system time using RTC by querying an
-SNTP server over the network.</p>
-<h2 id="detailed-scenario"><strong>1. Detailed scenario</strong></h2>
-<p><strong>Initialization phase</strong>: At main program start, the
-<code>mx_system_init()</code> function is called. It initializes the
-peripherals, nonvolatile memory (such as flash memory, NVM, or external
-memories), MPU regions (if applicable), the system clock, and the
-SysTick.</p>
-<p>The application executes the following <strong>example
-steps</strong>:</p>
-<p><strong>Step 1</strong>: Initializes the application by creating the
-example task.</p>
-<p><strong>Step 2</strong>: Starts the FreeRTOS scheduler.</p>
-<p><strong>Step 3</strong>: Initializes the LwIP stack.<br />
-<strong>Step 3.1</strong>: Initializes the LwIP stack.<br />
-<strong>Step 3.2</strong>: Initializes and registers network
-interface.<br />
-<strong>Step 3.3</strong>: Acquires IP address.</p>
-<p><strong>Step 4</strong>: Starts the SNTP client.<br />
-<strong>Step 4.1</strong>: Initializes the RTC instance. <strong>Step
-4.2</strong>: Configure and start the SNTP client.<br />
-<strong>Step 4.3</strong>: Get and display the RTC Date and Time.<br />
-<strong>Step 4.4</strong>: Convert, display and store to RTC the network
-time received.<br />
-<strong>Step 4.5</strong>: Stops the SNTP client when no longer
-needed.</p>
-<p><strong>End of example</strong>: The SNTP client periodically
-synchronizes the system time with the configured SNTP server.</p>
-<p><strong>Step 4 is detailed with the following sequence
-diagram:</strong></p>
-<!--
-@startuml{doc/sntp_sequence_diagram_plantUML.svg}
 
-box STM32
-participant "Application" as App
-participant "SNTP Client" as Client
-participant "RTC" as RTC
-end box
-
-box Internet
-participant "SNTP Server" as Server
-end box
-
-activate App
-
-App -> RTC: Init()
-
-App -> Client++: Start(APP_SNTP_SERVER_ADDR)
-
-loop 
-group Every APP_SNTP_CLIENT_SYSTEM_TIME_LOG_PERIOD_MS
-    App -> RTC++: GetTime()
-    App <- RTC--: SystemTime
-    App -> App: print SystemTime
-end 
-
-group Every SNTP_UPDATE_DELAY
-
-    Client -> Server: Send SNTP request
-    Server -> Client: Response: NetworkTime
-    Client -> App++: Inform new NetworkTime
-    App -> RTC: SetTime(NetworkTime)
-    deactivate App
-end
-end
-@enduml
--->
-<figure>
-<img role="img" aria-label="Sequence Chart" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXMtYXNjaWkiIHN0YW5kYWxvbmU9Im5vIj8+PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyIgaGVpZ2h0PSI1MDNweCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSIgc3R5bGU9IndpZHRoOjU1MnB4O2hlaWdodDo1MDNweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCA1NTIgNTAzIiB3aWR0aD0iNTUycHgiIHpvb21BbmRQYW49Im1hZ25pZnkiPjxkZWZzLz48Zz48cmVjdCBmaWxsPSIjREREREREIiBoZWlnaHQ9IjQ5MS43ODkxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHdpZHRoPSIzODQuNSIgeD0iMjYiIHk9IjYiLz48dGV4dCBmaWxsPSIjMDAwMDAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9ImJvbGQiIGxlbmd0aEFkanVzdD0ic3BhY2luZyIgdGV4dExlbmd0aD0iNDIiIHg9IjE5Ny4yNSIgeT0iMTkuNDk1MSI+U1RNMzI8L3RleHQ+PHJlY3QgZmlsbD0iI0RERERERCIgaGVpZ2h0PSI0OTEuNzg5MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiB3aWR0aD0iMTA0IiB4PSI0MjYuNSIgeT0iNiIvPjx0ZXh0IGZpbGw9IiMwMDAwMDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iYm9sZCIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIiB0ZXh0TGVuZ3RoPSI0OSIgeD0iNDU0IiB5PSIxOS40OTUxIj5JbnRlcm5ldDwvdGV4dD48cmVjdCBmaWxsPSIjRkZGRkZGIiBoZWlnaHQ9IjM4NC4yMTg4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiIHdpZHRoPSIxMCIgeD0iNjYuNSIgeT0iNjguOTYwOSIvPjxyZWN0IGZpbGw9IiNGRkZGRkYiIGhlaWdodD0iMzAuMzUxNiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxLjA7IiB3aWR0aD0iMTAiIHg9IjcxLjUiIHk9IjM5OS44MjgxIi8+PHJlY3QgZmlsbD0iI0ZGRkZGRiIgaGVpZ2h0PSIzMzEuNTE1NiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxLjA7IiB3aWR0aD0iMTAiIHg9IjMwMy41IiB5PSIxMjEuNjY0MSIvPjxyZWN0IGZpbGw9IiNGRkZGRkYiIGhlaWdodD0iMzAuMzUxNiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxLjA7IiB3aWR0aD0iMTAiIHg9IjM4MCIgeT0iMjAyLjcxODgiLz48cmVjdCBmaWxsPSJub25lIiBoZWlnaHQ9IjMwOC41MTU2IiBzdHlsZT0ic3Ryb2tlOiMwMDAwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiIHdpZHRoPSI1MzYuNSIgeD0iMTAiIHk9IjEzNi42NjQxIi8+PHJlY3QgZmlsbD0ibm9uZSIgaGVpZ2h0PSIxMjIuNDA2MyIgc3R5bGU9InN0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7IiB3aWR0aD0iNDI3IiB4PSIyMCIgeT0iMTYyLjAxNTYiLz48cmVjdCBmaWxsPSJub25lIiBoZWlnaHQ9IjEzOS43NTc4IiBzdHlsZT0ic3Ryb2tlOiMwMDAwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiIHdpZHRoPSI1MTYuNSIgeD0iMjAiIHk9IjI5OC40MjE5Ii8+PGxpbmUgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWRhc2hhcnJheTo1LjAsNS4wOyIgeDE9IjcxIiB4Mj0iNzEiIHkxPSI1OC45NjA5IiB5Mj0iNDYyLjE3OTciLz48bGluZSBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTtzdHJva2UtZGFzaGFycmF5OjUuMCw1LjA7IiB4MT0iMzA4LjUiIHgyPSIzMDguNSIgeTE9IjU4Ljk2MDkiIHkyPSI0NjIuMTc5NyIvPjxsaW5lIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1kYXNoYXJyYXk6NS4wLDUuMDsiIHgxPSIzODQuNSIgeDI9IjM4NC41IiB5MT0iNTguOTYwOSIgeTI9IjQ2Mi4xNzk3Ii8+PGxpbmUgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWRhc2hhcnJheTo1LjAsNS4wOyIgeDE9IjQ3OC41IiB4Mj0iNDc4LjUiIHkxPSI1OC45NjA5IiB5Mj0iNDYyLjE3OTciLz48cmVjdCBmaWxsPSIjRTJFMkYwIiBoZWlnaHQ9IjMxLjYwOTQiIHJ4PSIyLjUiIHJ5PSIyLjUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgd2lkdGg9IjgzIiB4PSIzMCIgeT0iMjYuMzUxNiIvPjx0ZXh0IGZpbGw9IiMwMDAwMDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciIHRleHRMZW5ndGg9IjY5IiB4PSIzNyIgeT0iNDcuODg0OCI+QXBwbGljYXRpb248L3RleHQ+PHJlY3QgZmlsbD0iI0UyRTJGMCIgaGVpZ2h0PSIzMS42MDk0IiByeD0iMi41IiByeT0iMi41IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHdpZHRoPSI4MyIgeD0iMzAiIHk9IjQ2MS4xNzk3Ii8+PHRleHQgZmlsbD0iIzAwMDAwMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGxlbmd0aEFkanVzdD0ic3BhY2luZyIgdGV4dExlbmd0aD0iNjkiIHg9IjM3IiB5PSI0ODIuNzEyOSI+QXBwbGljYXRpb248L3RleHQ+PHJlY3QgZmlsbD0iI0UyRTJGMCIgaGVpZ2h0PSIzMS42MDk0IiByeD0iMi41IiByeT0iMi41IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHdpZHRoPSI5MCIgeD0iMjYzLjUiIHk9IjI2LjM1MTYiLz48dGV4dCBmaWxsPSIjMDAwMDAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIiB0ZXh0TGVuZ3RoPSI3NiIgeD0iMjcwLjUiIHk9IjQ3Ljg4NDgiPlNOVFAgQ2xpZW50PC90ZXh0PjxyZWN0IGZpbGw9IiNFMkUyRjAiIGhlaWdodD0iMzEuNjA5NCIgcng9IjIuNSIgcnk9IjIuNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiB3aWR0aD0iOTAiIHg9IjI2My41IiB5PSI0NjEuMTc5NyIvPjx0ZXh0IGZpbGw9IiMwMDAwMDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciIHRleHRMZW5ndGg9Ijc2IiB4PSIyNzAuNSIgeT0iNDgyLjcxMjkiPlNOVFAgQ2xpZW50PC90ZXh0PjxyZWN0IGZpbGw9IiNFMkUyRjAiIGhlaWdodD0iMzEuNjA5NCIgcng9IjIuNSIgcnk9IjIuNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiB3aWR0aD0iNDMiIHg9IjM2My41IiB5PSIyNi4zNTE2Ii8+PHRleHQgZmlsbD0iIzAwMDAwMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGxlbmd0aEFkanVzdD0ic3BhY2luZyIgdGV4dExlbmd0aD0iMjkiIHg9IjM3MC41IiB5PSI0Ny44ODQ4Ij5SVEM8L3RleHQ+PHJlY3QgZmlsbD0iI0UyRTJGMCIgaGVpZ2h0PSIzMS42MDk0IiByeD0iMi41IiByeT0iMi41IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHdpZHRoPSI0MyIgeD0iMzYzLjUiIHk9IjQ2MS4xNzk3Ii8+PHRleHQgZmlsbD0iIzAwMDAwMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGxlbmd0aEFkanVzdD0ic3BhY2luZyIgdGV4dExlbmd0aD0iMjkiIHg9IjM3MC41IiB5PSI0ODIuNzEyOSI+UlRDPC90ZXh0PjxyZWN0IGZpbGw9IiNFMkUyRjAiIGhlaWdodD0iMzEuNjA5NCIgcng9IjIuNSIgcnk9IjIuNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiB3aWR0aD0iOTYiIHg9IjQzMC41IiB5PSIyNi4zNTE2Ii8+PHRleHQgZmlsbD0iIzAwMDAwMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGxlbmd0aEFkanVzdD0ic3BhY2luZyIgdGV4dExlbmd0aD0iODIiIHg9IjQzNy41IiB5PSI0Ny44ODQ4Ij5TTlRQIFNlcnZlcjwvdGV4dD48cmVjdCBmaWxsPSIjRTJFMkYwIiBoZWlnaHQ9IjMxLjYwOTQiIHJ4PSIyLjUiIHJ5PSIyLjUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgd2lkdGg9Ijk2IiB4PSI0MzAuNSIgeT0iNDYxLjE3OTciLz48dGV4dCBmaWxsPSIjMDAwMDAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIiB0ZXh0TGVuZ3RoPSI4MiIgeD0iNDM3LjUiIHk9IjQ4Mi43MTI5Ij5TTlRQIFNlcnZlcjwvdGV4dD48cmVjdCBmaWxsPSIjRkZGRkZGIiBoZWlnaHQ9IjM4NC4yMTg4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiIHdpZHRoPSIxMCIgeD0iNjYuNSIgeT0iNjguOTYwOSIvPjxyZWN0IGZpbGw9IiNGRkZGRkYiIGhlaWdodD0iMzAuMzUxNiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxLjA7IiB3aWR0aD0iMTAiIHg9IjcxLjUiIHk9IjM5OS44MjgxIi8+PHJlY3QgZmlsbD0iI0ZGRkZGRiIgaGVpZ2h0PSIzMzEuNTE1NiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxLjA7IiB3aWR0aD0iMTAiIHg9IjMwMy41IiB5PSIxMjEuNjY0MSIvPjxyZWN0IGZpbGw9IiNGRkZGRkYiIGhlaWdodD0iMzAuMzUxNiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxLjA7IiB3aWR0aD0iMTAiIHg9IjM4MCIgeT0iMjAyLjcxODgiLz48cG9seWdvbiBmaWxsPSIjMTgxODE4IiBwb2ludHM9IjM3Myw4Ny4zMTI1LDM4Myw5MS4zMTI1LDM3Myw5NS4zMTI1LDM3Nyw5MS4zMTI1IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiLz48bGluZSBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiIHgxPSI3Ni41IiB4Mj0iMzc5IiB5MT0iOTEuMzEyNSIgeTI9IjkxLjMxMjUiLz48dGV4dCBmaWxsPSIjMDAwMDAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIiB0ZXh0TGVuZ3RoPSIyNSIgeD0iODMuNSIgeT0iODYuNDU2MSI+SW5pdCgpPC90ZXh0Pjxwb2x5Z29uIGZpbGw9IiMxODE4MTgiIHBvaW50cz0iMjkxLjUsMTE3LjY2NDEsMzAxLjUsMTIxLjY2NDEsMjkxLjUsMTI1LjY2NDEsMjk1LjUsMTIxLjY2NDEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MS4wOyIvPjxsaW5lIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MS4wOyIgeDE9Ijc2LjUiIHgyPSIyOTcuNSIgeTE9IjEyMS42NjQxIiB5Mj0iMTIxLjY2NDEiLz48dGV4dCBmaWxsPSIjMDAwMDAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIiB0ZXh0TGVuZ3RoPSIyMDgiIHg9IjgzLjUiIHk9IjExNi44MDc2Ij5TdGFydChBUFBfU05UUF9TRVJWRVJfQUREUik8L3RleHQ+PHBhdGggZD0iTTEwLDEzNi42NjQxIEw4MywxMzYuNjY0MSBMODMsMTQ1LjAxNTYgTDczLDE1NS4wMTU2IEwxMCwxNTUuMDE1NiBMMTAsMTM2LjY2NDEgIiBmaWxsPSIjRUVFRUVFIiBzdHlsZT0ic3Ryb2tlOiMwMDAwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiLz48cmVjdCBmaWxsPSJub25lIiBoZWlnaHQ9IjMwOC41MTU2IiBzdHlsZT0ic3Ryb2tlOiMwMDAwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiIHdpZHRoPSI1MzYuNSIgeD0iMTAiIHk9IjEzNi42NjQxIi8+PHRleHQgZmlsbD0iIzAwMDAwMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSJib2xkIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciIHRleHRMZW5ndGg9IjI4IiB4PSIyNSIgeT0iMTUxLjE1OTIiPmxvb3A8L3RleHQ+PHBhdGggZD0iTTIwLDE2Mi4wMTU2IEw0NDIsMTYyLjAxNTYgTDQ0MiwxNzAuMzY3MiBMNDMyLDE4MC4zNjcyIEwyMCwxODAuMzY3MiBMMjAsMTYyLjAxNTYgIiBmaWxsPSIjRUVFRUVFIiBzdHlsZT0ic3Ryb2tlOiMwMDAwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiLz48cmVjdCBmaWxsPSJub25lIiBoZWlnaHQ9IjEyMi40MDYzIiBzdHlsZT0ic3Ryb2tlOiMwMDAwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiIHdpZHRoPSI0MjciIHg9IjIwIiB5PSIxNjIuMDE1NiIvPjx0ZXh0IGZpbGw9IiMwMDAwMDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iYm9sZCIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIiB0ZXh0TGVuZ3RoPSIzNzciIHg9IjM1IiB5PSIxNzYuNTEwNyI+RXZlcnkgQVBQX1NOVFBfQ0xJRU5UX1NZU1RFTV9USU1FX0xPR19QRVJJT0RfTVM8L3RleHQ+PHBvbHlnb24gZmlsbD0iIzE4MTgxOCIgcG9pbnRzPSIzNjgsMTk4LjcxODgsMzc4LDIwMi43MTg4LDM2OCwyMDYuNzE4OCwzNzIsMjAyLjcxODgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MS4wOyIvPjxsaW5lIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MS4wOyIgeDE9Ijc2LjUiIHgyPSIzNzQiIHkxPSIyMDIuNzE4OCIgeTI9IjIwMi43MTg4Ii8+PHRleHQgZmlsbD0iIzAwMDAwMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGxlbmd0aEFkanVzdD0ic3BhY2luZyIgdGV4dExlbmd0aD0iNTciIHg9IjgzLjUiIHk9IjE5Ny44NjIzIj5HZXRUaW1lKCk8L3RleHQ+PHBvbHlnb24gZmlsbD0iIzE4MTgxOCIgcG9pbnRzPSI4Ny41LDIyOS4wNzAzLDc3LjUsMjMzLjA3MDMsODcuNSwyMzcuMDcwMyw4My41LDIzMy4wNzAzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiLz48bGluZSBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiIHgxPSI4MS41IiB4Mj0iMzg0IiB5MT0iMjMzLjA3MDMiIHkyPSIyMzMuMDcwMyIvPjx0ZXh0IGZpbGw9IiMwMDAwMDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciIHRleHRMZW5ndGg9IjczIiB4PSI5My41IiB5PSIyMjguMjEzOSI+U3lzdGVtVGltZTwvdGV4dD48bGluZSBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiIHgxPSI3Ni41IiB4Mj0iMTE4LjUiIHkxPSIyNjMuNDIxOSIgeTI9IjI2My40MjE5Ii8+PGxpbmUgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxLjA7IiB4MT0iMTE4LjUiIHgyPSIxMTguNSIgeTE9IjI2My40MjE5IiB5Mj0iMjc2LjQyMTkiLz48bGluZSBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiIHgxPSI3Ny41IiB4Mj0iMTE4LjUiIHkxPSIyNzYuNDIxOSIgeTI9IjI3Ni40MjE5Ii8+PHBvbHlnb24gZmlsbD0iIzE4MTgxOCIgcG9pbnRzPSI4Ny41LDI3Mi40MjE5LDc3LjUsMjc2LjQyMTksODcuNSwyODAuNDIxOSw4My41LDI3Ni40MjE5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiLz48dGV4dCBmaWxsPSIjMDAwMDAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIiB0ZXh0TGVuZ3RoPSIxMDIiIHg9IjgzLjUiIHk9IjI1OC41NjU0Ij5wcmludCBTeXN0ZW1UaW1lPC90ZXh0PjxwYXRoIGQ9Ik0yMCwyOTguNDIxOSBMMjQ3LDI5OC40MjE5IEwyNDcsMzA2Ljc3MzQgTDIzNywzMTYuNzczNCBMMjAsMzE2Ljc3MzQgTDIwLDI5OC40MjE5ICIgZmlsbD0iI0VFRUVFRSIgc3R5bGU9InN0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7Ii8+PHJlY3QgZmlsbD0ibm9uZSIgaGVpZ2h0PSIxMzkuNzU3OCIgc3R5bGU9InN0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7IiB3aWR0aD0iNTE2LjUiIHg9IjIwIiB5PSIyOTguNDIxOSIvPjx0ZXh0IGZpbGw9IiMwMDAwMDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iYm9sZCIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIiB0ZXh0TGVuZ3RoPSIxODIiIHg9IjM1IiB5PSIzMTIuOTE3Ij5FdmVyeSBTTlRQX1VQREFURV9ERUxBWTwvdGV4dD48cG9seWdvbiBmaWxsPSIjMTgxODE4IiBwb2ludHM9IjQ2Ni41LDMzNS4xMjUsNDc2LjUsMzM5LjEyNSw0NjYuNSwzNDMuMTI1LDQ3MC41LDMzOS4xMjUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MS4wOyIvPjxsaW5lIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MS4wOyIgeDE9IjMxMy41IiB4Mj0iNDcyLjUiIHkxPSIzMzkuMTI1IiB5Mj0iMzM5LjEyNSIvPjx0ZXh0IGZpbGw9IiMwMDAwMDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciIHRleHRMZW5ndGg9IjExNSIgeD0iMzIwLjUiIHk9IjMzNC4yNjg2Ij5TZW5kIFNOVFAgcmVxdWVzdDwvdGV4dD48cG9seWdvbiBmaWxsPSIjMTgxODE4IiBwb2ludHM9IjMyNC41LDM2NS40NzY2LDMxNC41LDM2OS40NzY2LDMyNC41LDM3My40NzY2LDMyMC41LDM2OS40NzY2IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiLz48bGluZSBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiIHgxPSIzMTguNSIgeDI9IjQ3Ny41IiB5MT0iMzY5LjQ3NjYiIHkyPSIzNjkuNDc2NiIvPjx0ZXh0IGZpbGw9IiMwMDAwMDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciIHRleHRMZW5ndGg9IjE0MSIgeD0iMzMwLjUiIHk9IjM2NC42MjAxIj5SZXNwb25zZTogTmV0d29ya1RpbWU8L3RleHQ+PHBvbHlnb24gZmlsbD0iIzE4MTgxOCIgcG9pbnRzPSI5Mi41LDM5NS44MjgxLDgyLjUsMzk5LjgyODEsOTIuNSw0MDMuODI4MSw4OC41LDM5OS44MjgxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiLz48bGluZSBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjEuMDsiIHgxPSI4Ni41IiB4Mj0iMzAyLjUiIHkxPSIzOTkuODI4MSIgeTI9IjM5OS44MjgxIi8+PHRleHQgZmlsbD0iIzAwMDAwMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGxlbmd0aEFkanVzdD0ic3BhY2luZyIgdGV4dExlbmd0aD0iMTQxIiB4PSI5OC41IiB5PSIzOTQuOTcxNyI+SW5mb3JtIG5ldyBOZXR3b3JrVGltZTwvdGV4dD48cG9seWdvbiBmaWxsPSIjMTgxODE4IiBwb2ludHM9IjM3Myw0MjYuMTc5NywzODMsNDMwLjE3OTcsMzczLDQzNC4xNzk3LDM3Nyw0MzAuMTc5NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxLjA7Ii8+PGxpbmUgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxLjA7IiB4MT0iNzYuNSIgeDI9IjM3OSIgeTE9IjQzMC4xNzk3IiB5Mj0iNDMwLjE3OTciLz48dGV4dCBmaWxsPSIjMDAwMDAwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIiB0ZXh0TGVuZ3RoPSIxMzEiIHg9IjgzLjUiIHk9IjQyNS4zMjMyIj5TZXRUaW1lKE5ldHdvcmtUaW1lKTwvdGV4dD48IS0tU1JDPVtSTDdCUWlDbTRCcGhBdlFTS2U4bHhTc0tXZWI1Q0NJOWlUSDJKaTk5amFLcWFMSFBVVnJ6OVJjRFJMZzM5VGFwRXBrcHNrZWhDNXUtRkhCSk0yVHRxWkpBbUlHcHZZMXRaUERRSlExZm1OLUYyTXA1QXZXVjkyZU4yVHJucEFkdkY2OS05d1pzaURMTkdsbTJYTjllNVJmXzkxZFFDemZPclh0eG9jUmR2QmJuNkNxR2xxM280aEhKaG9WVHpFNy1oX0NvY3dOMGQ2eW1wUWZBMTc3MVFGcjZRdjdiVVV0UDF3cURhMC1oSm1RZXh0STNFdDYtQkVZQTJ4UFhkOVEyNW9LTG9fTDJMQkdrcmhhZTZHN196MHYyZ21Ld0JlX2VSVm5ZcHFkMGFpSlJrQktFWm00VTVsZWoxTUVicHB1V1hCWGF2MmV3VWd0b1o1RUhxc01zOEw2YkluYzRrYTd2RGc0c0pqN1lybWJSNXRhVHNpeWJYSGZSZXJNQkFRcEdOUkp6bDNsaERSc3ZhQWZHeHplVUdVN2IzdFR1MFVtZF84M0pwTTZGZXJscDFpRngzRzAwXS0tPjwvZz48L3N2Zz4=" alt="Sequence Chart" />
-<figcaption aria-hidden="true">Sequence Chart</figcaption>
-</figure>
-<h2 id="example-configuration"><strong>2. Example
-configuration</strong></h2>
-<p><a href="https://dev.st.com/stm32cube-docs/examples/arch-v1/en/configure/config_toc.html" title="An offline version is also available in the STM32Cube firmware package."><img role="img" aria-label="Configuration Manual" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9ImNvbmZpZ3VyZSB3aXRoOiBDb25maWd1cmF0aW9uIE1hbnVhbCI+PHRpdGxlPmNvbmZpZ3VyZSB3aXRoOiBDb25maWd1cmF0aW9uIE1hbnVhbDwvdGl0bGU+PGxpbmVhckdyYWRpZW50IGlkPSJzIiB4Mj0iMCIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2JiYiIgc3RvcC1vcGFjaXR5PSIuMSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1vcGFjaXR5PSIuMSIvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSJyIj48cmVjdCB3aWR0aD0iMjE2IiBoZWlnaHQ9IjIwIiByeD0iMyIgZmlsbD0iI2ZmZiIvPjwvY2xpcFBhdGg+PGcgY2xpcC1wYXRoPSJ1cmwoI3IpIj48cmVjdCB3aWR0aD0iODkiIGhlaWdodD0iMjAiIGZpbGw9IiM1NTUiLz48cmVjdCB4PSI4OSIgd2lkdGg9IjEyNyIgaGVpZ2h0PSIyMCIgZmlsbD0iI2ZlN2QzNyIvPjxyZWN0IHdpZHRoPSIyMTYiIGhlaWdodD0iMjAiIGZpbGw9InVybCgjcykiLz48L2c+PGcgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlZlcmRhbmEsR2VuZXZhLERlamFWdSBTYW5zLHNhbnMtc2VyaWYiIHRleHQtcmVuZGVyaW5nPSJnZW9tZXRyaWNQcmVjaXNpb24iIGZvbnQtc2l6ZT0iMTEwIj48dGV4dCBhcmlhLWhpZGRlbj0idHJ1ZSIgeD0iNDU1IiB5PSIxNTAiIGZpbGw9IiMwMTAxMDEiIGZpbGwtb3BhY2l0eT0iLjMiIHRyYW5zZm9ybT0ic2NhbGUoLjEpIiB0ZXh0TGVuZ3RoPSI3OTAiPmNvbmZpZ3VyZSB3aXRoPC90ZXh0Pjx0ZXh0IHg9IjQ1NSIgeT0iMTQwIiB0cmFuc2Zvcm09InNjYWxlKC4xKSIgZmlsbD0iI2ZmZiIgdGV4dExlbmd0aD0iNzkwIj5jb25maWd1cmUgd2l0aDwvdGV4dD48dGV4dCBhcmlhLWhpZGRlbj0idHJ1ZSIgeD0iMTUxNSIgeT0iMTUwIiBmaWxsPSIjMDEwMTAxIiBmaWxsLW9wYWNpdHk9Ii4zIiB0cmFuc2Zvcm09InNjYWxlKC4xKSIgdGV4dExlbmd0aD0iMTE3MCI+Q29uZmlndXJhdGlvbiBNYW51YWw8L3RleHQ+PHRleHQgeD0iMTUxNSIgeT0iMTQwIiB0cmFuc2Zvcm09InNjYWxlKC4xKSIgZmlsbD0iI2ZmZiIgdGV4dExlbmd0aD0iMTE3MCI+Q29uZmlndXJhdGlvbiBNYW51YWw8L3RleHQ+PC9nPjwvc3ZnPg==" alt="Configuration Manual" /></a></p>
-<h3 id="network-setup"><strong>2.1 Network Setup</strong></h3>
-<h4 id="network-configuration">Network Configuration</h4>
+<h1 id="splitspeak">SplitSpeak</h1>
+<p>A talking run-timing gate for a run / interval workout, built on an STM32
+NUCLEO-C5A3ZG board with FreeRTOS, LwIP and a VL53L1X Time-of-Flight laser
+distance sensor.</p>
+<p>Place the sensor at the finish line. SplitSpeak watches the line, calls out
+every split with a built-in robotic voice, and uploads the split to
+<a href="https://g-dc.be">g-dc.be</a> over Wi-Fi/Ethernet (plain HTTP).</p>
+<h2 id="the-principle">The principle: how SplitSpeak tracks your run</h2>
+<pre><code>             sensor gate at the finish line
+             |
+             |    1. runner approaches:    distance &gt; 40 cm
+             |       the gate is "armed" for a pass
+             v
+       ~~~ ~~~ ~~~
+             |
+             |    2. runner crosses:       distance &lt;= 40 cm
+             |       red LED lights up while inside the gate
+             v
+             (pass edge scores a split)
+</code></pre>
+<ol>
+<li><strong>Watch the line.</strong> The VL53L1X sensor free-ranges continuously
+in short distance mode with a 20 ms timing budget (a new distance sample
+roughly every 20 ms). Nothing is timed while no runner is present.</li>
+<li><strong>Arm on approach.</strong> While the distance stays above the 40 cm
+threshold (<code>RUN_PASS_THRESHOLD_MM</code>, <code>main.c</code>), the gate
+is armed but no split is scored. The red LED (PG1) is off.</li>
+<li><strong>Detect the pass.</strong> When a runner crosses into the 40 cm zone,
+the red LED lights to show gate occupancy. The split is scored on the
+<em>edge</em> into the zone, so a runner lingering inside the gate (or stepping
+through slowly) is scored only once.</li>
+<li><strong>Time the interval.</strong> The split is the elapsed time since the
+previous pass (or since the 3-2-1 countdown at the start of the run), measured
+with the FreeRTOS tick counter.</li>
+<li><strong>Speak the split.</strong> Each split is spoken aloud through the DAC
+with the built-in Talkie LPC-10 speech synthesizer, using clock vocabulary:
+"oh five", "thirteen", "one twenty five".</li>
+<li><strong>Upload the split.</strong> In parallel, the split is queued and
+POSTed to <code>g-dc.be</code> as <code>split=&lt;min&gt;:&lt;sec&gt;</code>
+(e.g. <code>split=1:25</code>), so a slow network never blocks the lap
+detection.</li>
+</ol>
+<h3 id="run-control">Run control</h3>
 <ul>
-<li>Ensure your network allows direct TCP connections (no restrictive
-firewall or proxy).</li>
-<li>For LAN setups, connect all devices to the same network
-segment.</li>
-<li>For internet setups, ensure the STM32 board can reach the remote
-server address and port.</li>
+<li><strong>PE13 button</strong> starts and stops the run. While the run is
+active the PC0 LED blinks.</li>
+<li>A voice countdown - "3", "2", "1", "START" - plays before the first pass of
+each run, so the timer starts fair and square.</li>
+<li><strong>PC13 user button</strong> speaks the current time-of-day ("Good
+morning. The time is eleven thirty six A M") and also POSTs it as
+<code>splittime=YYYY-MM-DD HH:MM:SS</code>.</li>
 </ul>
-<h4 id="dhcp-configuration">DHCP Configuration</h4>
+<h3 id="speech-output">Speech output</h3>
+<p>All audio comes from the Talkie LPC-10 speech engine rendered on DAC1 OUT1
+(PA4) at 8 kHz, no external speaker driver needed:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Spoken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boot</td>
+<td>"START UP"</td>
+</tr>
+<tr>
+<td>Internet connected</td>
+<td>"CONNECTED"</td>
+</tr>
+<tr>
+<td>Run start</td>
+<td>"3" ... "2" ... "1" ... "START"</td>
+</tr>
+<tr>
+<td>Each split</td>
+<td>split time in clock words ("one twenty five")</td>
+</tr>
+<tr>
+<td>Time check (PC13)</td>
+<td>"Good evening. The time is nine fifteen P M"</td>
+</tr>
+</tbody>
+</table>
+<p>The whole-word hours (ONE..TWELVE), teens, tens, "OH", "O'CLOCK" and
+A.M./P.M. frames come from the Talkie "Vocab_US_Clock" vocabulary (see
+<code>talkie_clock_vocab.h</code>).</p>
+<h2 id="hardware-setup">2. Hardware setup</h2>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Pin</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VL53L1X I2C SCL</td>
+<td>PB6</td>
+<td>I2C1 @ 100 kHz</td>
+</tr>
+<tr>
+<td>VL53L1X I2C SDA</td>
+<td>PB7</td>
+<td></td>
+</tr>
+<tr>
+<td>VL53L1X XSHUT</td>
+<td>PB5</td>
+<td>sensor reset; re-initialized at the start of every run</td>
+</tr>
+<tr>
+<td>VL53L1X GPIO1</td>
+<td>PH1</td>
+<td>data-ready interrupt (data-ready is also polled)</td>
+</tr>
+<tr>
+<td>Speaker (DAC1_OUT1)</td>
+<td>PA4</td>
+<td>amplified speaker for Talkie speech</td>
+</tr>
+<tr>
+<td>Red distance LED</td>
+<td>PG1</td>
+<td>active-low; on while a runner is inside the gate</td>
+</tr>
+<tr>
+<td>Run LED</td>
+<td>PC0</td>
+<td>blinks while the run is active</td>
+</tr>
+<tr>
+<td>Green status LED</td>
+<td>PA5</td>
+<td>STLINK status LED; on when SNTP sync is up</td>
+</tr>
+<tr>
+<td>Run start/stop</td>
+<td>PE13</td>
+<td>press to start the run, press again to stop it</td>
+</tr>
+<tr>
+<td>User button</td>
+<td>PC13</td>
+<td>speaks and posts the current time</td>
+</tr>
+</tbody>
+</table>
+<p>Gate distance threshold: 40 cm (<code>RUN_PASS_THRESHOLD_MM</code> in
+<code>main.c</code>).</p>
+<h2 id="network">3. Network</h2>
+<p>The firmware is based on the ST <em>lwip_sntp_client_freertos</em> example:</p>
 <ul>
-<li>The example uses DHCP by default to obtain an IP address. Ensure a
-DHCP server is available on your LAN.</li>
-<li>If DHCP is not available, the board will fall back to manual
-configuration after a timeout (see <code>APP_LWIP_DHCP_TIMEOUT_MS</code>
-in <code>application/app_config.h</code>).</li>
-<li>Manual IP, netmask, and gateway can be set via
-<code>APP_LWIP_MANUAL_IP_ADDR</code>,
-<code>APP_LWIP_MANUAL_NETMASK</code>, and
-<code>APP_LWIP_MANUAL_GW_ADDR</code> in
-<code>application/app_config.h</code>.</li>
-<li>LwIP middleware must have DHCP enabled (<code>LWIP_DHCP=1</code>).
-If you disable DHCP, remove related code and set a static IP for the
-LwIP Netif.</li>
-</ul>
-<h4 id="mdns-configuration">mDNS Configuration</h4>
+<li>DHCP acquires the IP address (static fallback after a timeout; see
+<code>app_config.h</code>), mDNS announces the hostname.</li>
+<li>An SNTP client periodically syncs the RTC so the time announcements and the
+POSTed timestamps are correct.</li>
+<li>HTTP POSTs to <code>g-dc.be</code> (port 83):
 <ul>
-<li>The board can announce its hostname on the LAN using mDNS. The
-default hostname can be set with <code>APP_LWIP_MDNS_HOSTNAME</code> in
-<code>application/app_config.h</code>.</li>
-<li>If mDNS fails, use the board’s IP address (printed on the STLINK COM
-port) for remote clients.</li>
-<li>LwIP middleware must have the mDNS responder enabled
-(<code>LWIP_MDNS_RESPONDER=1</code>). If you disable mDNS, remove
-related code.</li>
+<li>every pass: <code>split=&lt;min&gt;:&lt;sec&gt;</code></li>
+<li>user button: <code>splittime=YYYY-MM-DD HH:MM:SS</code></li>
+</ul></li>
 </ul>
-<h3 id="application-setup"><strong>2.2 Application Setup</strong></h3>
-<!--
-@startuml
-@startditaa{doc/ASCII_ditaa_network_setup.png}
-    +-------------------------+                     +-------------------------+                     +-------------------------+                     +-------------------------+
-    |                         |                     |                         |                     |                         |                     |                         |
-    |       SNTP Client       |---------------------|                         |---------------------|                         |---------------------|                         |
-    |                         |                     |                         |                     |                         |                     |                         |
-    | STM32 MCU               |                     |    Network Router       |                     |    Internet             |                     |    SNTP Server          |
-    +-------------------------+                     +-------------------------+                     +-------------------------+                     +-------------------------+
-@endditaa
-@enduml
--->
-<figure>
-<img role="img" aria-label="network setup" src="data:image/png;base64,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yudzfalsVCxpnhaFUL5FobXkMwT5TNXIZwjymaqRzxDK53N9qWxULGmeFoVQvkWhteQzBPlM1chnCPKZqpHPEMrnc32pbFQsaZ4WhVC+RaG15DME+UzVyGcI8pmqkc8QyudzfalsVCxpnhaFUL5FobXkMwT5TNXIZwjymaqRzxDK53N9qWxULGmeFoVQvkWhteQzBPlM1chnCPKZqpHPEMrnc32pbFQsaZ4WhVC+RaG15DME+UzVyGcI8pmqkc8QyudzfalsVCxpnhaFUL5FobXkMwT5TNXIZwjymaqRzxDK53N9qWxULGmeFoVQvkWhteQzBPlM1chnCPKZqpHPEMrnc32pbFQsaZ4WhVC+RaG15DME+UzVyGcI8pmqkc8QyudzfalsVCxpnhaFUL5FobXkMwT5TNXIZwjymaqRzxDK53N9qWxULGmeFoVQvkWhteQzBPlM1chnCPKZqpHPEMrnc32pbFQsaZ4WhVC+RaG15DME+UzVyGcI8pmqkc8QyudzfalsVCxpnhaFUL5FobXkMwT5TNXIZwjymaqRzxDK53N9qWxULGmeFoVQvkWhteQzBPlM1chnCPKZqpHPEMrnc32pbFQsaZ4WhVC+RaG15DME+UzVyGcI8pmqkc8QyudzfalsVCxpnhaFUL5FobXkMwT5TNXIZwjymaqRzxDK53N9qWxULGmeFoVQvkWhteQzBPlM1chnCPKZqpHPEMrnc32pbFQsaZ4WhVC+RaG1KpvPtc0OOuig9957r3E+P9ONporLa+rpojgMGDBg7Nix55133rvvvlus21FNXQyd8pnqqX4LN5szzda3QxWugWbJZ6qmsjFy1113TZ06taOjo1+/foMHDx41atTEiROzsxGA3dxdx2BbGgvSE02ZMmXOnDn51Qq6vyQ+7Gql87m+VDYqljQvXq9A+RaF1qpsPmc3N1dccUXjfH6mG00Vl9fU02XF6aOwfPny448/Ph2ed955xbod1dTF0CmfqZ7qt3CzOdNsfTtU4RpolnymaqoZIz/96U/ThV188cWvv/76O++8s2TJkquuumrChAlZQQRgrWd319ud3Lhx44IFCw444IA0c/31129d+F/bvSQ+7Gql87m+VDYqljSv8bXbE6tXrz755JM7OjoGDBgwfPjwz3zmMzEfr/tG2amBAwe++OKL2TppnGaymuQvf/nLl770pREjRuy2226jR48+/fTTX3nllTS/ePHi2bNnjxs3LtWnZzzssMOuvfbawn8RZHr4XMmGDRsuu+yygw46KD3doEGD9t133+OOOy5OFSq7nOGjpFa6RaG1Khs4EYYR1MuXLy/M5wq701RxeU09XaE4BUI6HDNmTK6klKYuhk75TPVUv4WbzZlm69uhCtdAs+QzVVPNGBk7dmy6sLfeeqt4YosIwB7eXfdwMnVlbdt3sNu9JD7saqXzub5UNiqWNK/xtdsTM2bMSA+866671q9fv2DBgs9//vOFgsYGiJkBAwaceeaZ2eTs2bPTTL74qKOO+sMf/vD666+vWbPm3HPPTfNTpkxJ8xMmTPjhD3+4ZMmSd95554UXXpg1a1Y69Y1vfCNbKq+Hz7V27dqDDz544MCBV1555UsvvZSe9L777jv++OPzi2QP73KGj5Ja6RaF1qps4EQY3nbbbenfY489tjCfHT744IPHHHPMHnvsMWTIkEmTJt1zzz2FykxM7rfffmn8j3/8Iw5T+E+dOjXGjz76aG3rW6i5c+ceccQR6S5t1113nTx5cjrMTsWaGzduPOusszo6Ovr27ZtNZjVLly4dOXJkv379rrnmmmwyUyhOS6XDQYMG5Uq2fwG52q1mYpzJarb77iq8Rb1KTT5TMfnmraZCwsThHXfckXJ16NChw4YNmz59evZVbpzNZI9qNpdiclvP0pMFM9k8FVeTz1RMNQMk3TGmC0uRmJplzZo1xdNbMnC7d9dNTa5fv762eVckP5nZ7iV19iC0858FDj744NrmTwFZze23355mDjnkkDhsarXsFDusVjqf60tlo2JJ8wov0x7ac8890wNfeuml4okt4jXUOPP1r389fbW2evXqNPPKK6+k8emnn95YHNatW5fmd9999+KJzbuH6VRqm+KJzXr4XN/+9rfT+IILLsg/NtN4VY0zfJTUSrcotFZlAycLw3TXkga33nprYT6ZN29e//7901ehy5YtS7c1p556ajp1yy23NC6S+da3vpVmrr322jROD+m3WdwSXX311enUGWecEZVz585NtyaHH374888/v2LFijRIh9kmYKx85ZVXLl68+P33389PxjjdAO21117pBih/65NXuLZnnnkmHX7yk5/MZrZ7AX369MmKYya/YOGwc3vvrqgvvEW9Sk0+UzGFFq6gLmNnwoQJKUbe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" alt="network setup" />
-<figcaption aria-hidden="true">network setup</figcaption>
-</figure>
-<p>To customize the SNTP client, the user can modify in
-<em>application/app_config.h</em> file:</p>
-<ul>
-<li><code>APP_SNTP_SERVER_ADDR</code>: which contains the IP address or
-the domain of the SNTP server the client will query. Example
-<code>&quot;pool.ntp.org&quot;</code>, <code>&quot;time.google.com&quot;</code><br />
-</li>
-<li><code>APP_SNTP_CLIENT_SYSTEM_TIME_LOG_PERIOD_MS</code>: which
-contains the period in milliseconds the application will display the
-local time.</li>
-</ul>
-<h2 id="hardware-environment-and-setup"><strong>3. Hardware environment
-and setup</strong></h2>
-<h3 id="generic-setup"><strong>3.1. Generic Setup</strong></h3>
-<h3 id="specific-board-setups"><strong>3.2. Specific board
-setups</strong></h3>
-<p>FreeRTOS exclusively uses the SysTick as its timebase. Thus,
-<code>TIM6</code> is used as a separate timebase for the HAL.</p>
-<h2 id="troubleshooting"><strong>4. Troubleshooting</strong></h2>
-<p><a href="https://dev.st.com/stm32cube-docs/examples/arch-v1/en/debug/debug_toc.html" title="An offline version is also available in the STM32Cube firmware package."><img role="img" aria-label="Troubleshooting" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTk2IiBoZWlnaHQ9IjIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9ImRlYnVnIHdpdGg6IFRyb3VibGVzaG9vdGluZyBJbmZvIj48dGl0bGU+ZGVidWcgd2l0aDogVHJvdWJsZXNob290aW5nIEluZm88L3RpdGxlPjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDI9IjAiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiYmIiIHN0b3Atb3BhY2l0eT0iLjEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3Atb3BhY2l0eT0iLjEiLz48L2xpbmVhckdyYWRpZW50PjxjbGlwUGF0aCBpZD0iciI+PHJlY3Qgd2lkdGg9IjE5NiIgaGVpZ2h0PSIyMCIgcng9IjMiIGZpbGw9IiNmZmYiLz48L2NsaXBQYXRoPjxnIGNsaXAtcGF0aD0idXJsKCNyKSI+PHJlY3Qgd2lkdGg9IjcxIiBoZWlnaHQ9IjIwIiBmaWxsPSIjNTU1Ii8+PHJlY3QgeD0iNzEiIHdpZHRoPSIxMjUiIGhlaWdodD0iMjAiIGZpbGw9IiM5N2NhMDAiLz48cmVjdCB3aWR0aD0iMTk2IiBoZWlnaHQ9IjIwIiBmaWxsPSJ1cmwoI3MpIi8+PC9nPjxnIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLEdlbmV2YSxEZWphVnUgU2FucyxzYW5zLXNlcmlmIiB0ZXh0LXJlbmRlcmluZz0iZ2VvbWV0cmljUHJlY2lzaW9uIiBmb250LXNpemU9IjExMCI+PHRleHQgYXJpYS1oaWRkZW49InRydWUiIHg9IjM2NSIgeT0iMTUwIiBmaWxsPSIjMDEwMTAxIiBmaWxsLW9wYWNpdHk9Ii4zIiB0cmFuc2Zvcm09InNjYWxlKC4xKSIgdGV4dExlbmd0aD0iNjEwIj5kZWJ1ZyB3aXRoPC90ZXh0Pjx0ZXh0IHg9IjM2NSIgeT0iMTQwIiB0cmFuc2Zvcm09InNjYWxlKC4xKSIgZmlsbD0iI2ZmZiIgdGV4dExlbmd0aD0iNjEwIj5kZWJ1ZyB3aXRoPC90ZXh0Pjx0ZXh0IGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIxMzI1IiB5PSIxNTAiIGZpbGw9IiMwMTAxMDEiIGZpbGwtb3BhY2l0eT0iLjMiIHRyYW5zZm9ybT0ic2NhbGUoLjEpIiB0ZXh0TGVuZ3RoPSIxMTUwIj5Ucm91Ymxlc2hvb3RpbmcgSW5mbzwvdGV4dD48dGV4dCB4PSIxMzI1IiB5PSIxNDAiIHRyYW5zZm9ybT0ic2NhbGUoLjEpIiBmaWxsPSIjZmZmIiB0ZXh0TGVuZ3RoPSIxMTUwIj5Ucm91Ymxlc2hvb3RpbmcgSW5mbzwvdGV4dD48L2c+PC9zdmc+" alt="Troubleshooting" /></a></p>
-<h2 id="see-also"><strong>5. See Also</strong></h2>
-<p><a href="https://dev.st.com/stm32cube-docs/examples/arch-v1/en/more/more_toc.html" title="An offline version is also available in the STM32Cube firmware package."><img role="img" aria-label="SeeAlso" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9ImdvIGZ1cnRoZXIgd2l0aDogU1RNMzIiPjx0aXRsZT5nbyBmdXJ0aGVyIHdpdGg6IFNUTTMyPC90aXRsZT48bGluZWFyR3JhZGllbnQgaWQ9InMiIHgyPSIwIiB5Mj0iMTAwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYmJiIiBzdG9wLW9wYWNpdHk9Ii4xIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLW9wYWNpdHk9Ii4xIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9InIiPjxyZWN0IHdpZHRoPSIxNDAiIGhlaWdodD0iMjAiIHJ4PSIzIiBmaWxsPSIjZmZmIi8+PC9jbGlwUGF0aD48ZyBjbGlwLXBhdGg9InVybCgjcikiPjxyZWN0IHdpZHRoPSI5MyIgaGVpZ2h0PSIyMCIgZmlsbD0iIzU1NSIvPjxyZWN0IHg9IjkzIiB3aWR0aD0iNDciIGhlaWdodD0iMjAiIGZpbGw9ImxpZ2h0Ymx1ZSIvPjxyZWN0IHdpZHRoPSIxNDAiIGhlaWdodD0iMjAiIGZpbGw9InVybCgjcykiLz48L2c+PGcgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlZlcmRhbmEsR2VuZXZhLERlamFWdSBTYW5zLHNhbnMtc2VyaWYiIHRleHQtcmVuZGVyaW5nPSJnZW9tZXRyaWNQcmVjaXNpb24iIGZvbnQtc2l6ZT0iMTEwIj48dGV4dCBhcmlhLWhpZGRlbj0idHJ1ZSIgeD0iNDc1IiB5PSIxNTAiIGZpbGw9IiMwMTAxMDEiIGZpbGwtb3BhY2l0eT0iLjMiIHRyYW5zZm9ybT0ic2NhbGUoLjEpIiB0ZXh0TGVuZ3RoPSI4MzAiPmdvIGZ1cnRoZXIgd2l0aDwvdGV4dD48dGV4dCB4PSI0NzUiIHk9IjE0MCIgdHJhbnNmb3JtPSJzY2FsZSguMSkiIGZpbGw9IiNmZmYiIHRleHRMZW5ndGg9IjgzMCI+Z28gZnVydGhlciB3aXRoPC90ZXh0Pjx0ZXh0IGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIxMTU1IiB5PSIxNTAiIGZpbGw9IiNjY2MiIGZpbGwtb3BhY2l0eT0iLjMiIHRyYW5zZm9ybT0ic2NhbGUoLjEpIiB0ZXh0TGVuZ3RoPSIzNzAiPlNUTTMyPC90ZXh0Pjx0ZXh0IHg9IjExNTUiIHk9IjE0MCIgdHJhbnNmb3JtPSJzY2FsZSguMSkiIGZpbGw9IiMzMzMiIHRleHRMZW5ndGg9IjM3MCI+U1RNMzI8L3RleHQ+PC9nPjwvc3ZnPg==" alt="SeeAlso" /></a></p>
-<h2 id="license"><strong>6. License</strong></h2>
-<p>Copyright (c) 2026 STMicroelectronics.</p>
-<p>This software is licensed under terms that can be found in the
-LICENSE file in the root directory<br />
-of this software component.<br />
-If no LICENSE file comes with this software, it is provided AS-IS.</p>
+<h2 id="project-layout">4. Project layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.c</code></td>
+<td>run logic, VL53L1X driver, Talkie LPC-10 speech, split detection and speaking</td>
+</tr>
+<tr>
+<td><code>talkie_clock_vocab.h</code></td>
+<td>Talkie US clock word frames used for fluent speech</td>
+</tr>
+<tr>
+<td><code>app_splitspeak.c</code></td>
+<td>queues splits, POSTs them over HTTP</td>
+</tr>
+<tr>
+<td><code>app_sntp_client.c</code></td>
+<td>SNTP time sync into the RTC</td>
+</tr>
+<tr>
+<td><code>app_lwip.c</code></td>
+<td>network stack, DHCP, mDNS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="license">5. License</h2>
+<p>Firmware sources are licensed per the LICENSE file in the repository root.
+The speech data in <code>talkie_clock_vocab.h</code> comes from the
+<a href="https://github.com/going-digital/Talkie">Talkie library</a>
+(Vocab_US_Clock), Copyright 2011 Peter Knight, GPLv2.</p>
 </body>
 </html>
