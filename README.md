@@ -1,158 +1,119 @@
-<<<<<<< HEAD
-<img src="doc/subbrand-stm32.svg" width="50" alt="STM32 Subbrand Logo"/>
-
-# __Example: *lwip_sntp_client_freertos*__
-
-**Example version:** 2.0.3
-
-[![User Manual](doc/read_the-UM.svg)](https://dev.st.com/stm32cube-docs/examples/arch-v1/en/index.html "An offline version is also available in the STM32Cube firmware package.")
-
-How to run an SNTP client application using the LwIP stack and FreeRTOS.  
-The SNTP client synchronizes the system time using RTC by querying an SNTP server over the network.
-
-
-## __1. Detailed scenario__
-
-__Initialization phase__: At main program start, the `mx_system_init()` function is called. It initializes the peripherals, nonvolatile memory (such as flash memory, NVM, or external memories), MPU regions (if applicable), the system clock, and the SysTick.
-
-The application executes the following __example steps__:
-
-__Step 1__: Initializes the application by creating the example task.
-
-__Step 2__: Starts the FreeRTOS scheduler.
-
-__Step 3__: Initializes the LwIP stack.  
-__Step 3.1__: Initializes the LwIP stack.  
-__Step 3.2__: Initializes and registers network interface.  
-__Step 3.3__: Acquires IP address.  
-
-__Step 4__: Starts the SNTP client.  
-__Step 4.1__: Initializes the RTC instance.
-__Step 4.2__: Configure and start the SNTP client.  
-__Step 4.3__: Get and display the RTC Date and Time.  
-__Step 4.4__: Convert, display and store to RTC the network time received.  
-__Step 4.5__: Stops the SNTP client when no longer needed.  
-
-__End of example__: The SNTP client periodically synchronizes the system time with the configured SNTP server.
-
-__Step 4 is detailed with the following sequence diagram:__
-
-<!--
-@startuml{doc/sntp_sequence_diagram_plantUML.svg}
-
-box STM32
-participant "Application" as App
-participant "SNTP Client" as Client
-participant "RTC" as RTC
-end box
-
-box Internet
-participant "SNTP Server" as Server
-end box
-
-activate App
-
-App -> RTC: Init()
-
-App -> Client++: Start(APP_SNTP_SERVER_ADDR)
-
-loop 
-group Every APP_SNTP_CLIENT_SYSTEM_TIME_LOG_PERIOD_MS
-    App -> RTC++: GetTime()
-    App <- RTC--: SystemTime
-    App -> App: print SystemTime
-end 
-
-group Every SNTP_UPDATE_DELAY
-
-    Client -> Server: Send SNTP request
-    Server -> Client: Response: NetworkTime
-    Client -> App++: Inform new NetworkTime
-    App -> RTC: SetTime(NetworkTime)
-    deactivate App
-end
-end
-@enduml
--->
-
-![Sequence Chart](doc/sntp_sequence_diagram_plantUML.svg)
-
-
-## __2. Example configuration__
-
-[![Configuration Manual](doc/configure_with-ConfigurationMa.svg)](https://dev.st.com/stm32cube-docs/examples/arch-v1/en/configure/config_toc.html "An offline version is also available in the STM32Cube firmware package.")
-
-### __2.1 Network Setup__
-
-#### Network Configuration
-
-- Ensure your network allows direct TCP connections (no restrictive firewall or proxy).
-- For LAN setups, connect all devices to the same network segment.
-- For internet setups, ensure the STM32 board can reach the remote server address and port.
-
-#### DHCP Configuration
-
-- The example uses DHCP by default to obtain an IP address. Ensure a DHCP server is available on your LAN.
-- If DHCP is not available, the board will fall back to manual configuration after a timeout (see `APP_LWIP_DHCP_TIMEOUT_MS` in `application/app_config.h`).
-- Manual IP, netmask, and gateway can be set via `APP_LWIP_MANUAL_IP_ADDR`, `APP_LWIP_MANUAL_NETMASK`, and `APP_LWIP_MANUAL_GW_ADDR` in `application/app_config.h`.
-- LwIP middleware must have DHCP enabled (`LWIP_DHCP=1`). If you disable DHCP, remove related code and set a static IP for the LwIP Netif.
-
-#### mDNS Configuration
-
-- The board can announce its hostname on the LAN using mDNS. The default hostname can be set with `APP_LWIP_MDNS_HOSTNAME` in `application/app_config.h`.
-- If mDNS fails, use the board's IP address (printed on the STLINK COM port) for remote clients.
-- LwIP middleware must have the mDNS responder enabled (`LWIP_MDNS_RESPONDER=1`). If you disable mDNS, remove related code.
-
-### __2.2 Application Setup__
-
-<!--
-@startuml
-@startditaa{doc/ASCII_ditaa_network_setup.png}
-    +-------------------------+                     +-------------------------+                     +-------------------------+                     +-------------------------+
-    |                         |                     |                         |                     |                         |                     |                         |
-    |       SNTP Client       |---------------------|                         |---------------------|                         |---------------------|                         |
-    |                         |                     |                         |                     |                         |                     |                         |
-    | STM32 MCU               |                     |    Network Router       |                     |    Internet             |                     |    SNTP Server          |
-    +-------------------------+                     +-------------------------+                     +-------------------------+                     +-------------------------+
-@endditaa
-@enduml
--->
-
-![network setup](doc/ASCII_ditaa_network_setup.png)
-
-To customize the SNTP client, the user can modify in *application/app_config.h* file:
-
- - `APP_SNTP_SERVER_ADDR`: which contains the IP address or the domain of the SNTP server the client will query. Example `"pool.ntp.org"`, `"time.google.com"`  
- - `APP_SNTP_CLIENT_SYSTEM_TIME_LOG_PERIOD_MS`: which contains the period in milliseconds the application will display the local time.  
-
-
-## __3. Hardware environment and setup__
-
-### __3.1. Generic Setup__
-
-### __3.2. Specific board setups__
-
-FreeRTOS exclusively uses the SysTick as its timebase. Thus, `TIM6` is used as a separate timebase for the HAL.
-
-
-## __4. Troubleshooting__
-
-[![Troubleshooting](doc/debug_with-Troubleshooting.svg)](https://dev.st.com/stm32cube-docs/examples/arch-v1/en/debug/debug_toc.html "An offline version is also available in the STM32Cube firmware package.")
-
-
-## __5. See Also__
-
-[![SeeAlso](doc/go_further_with-STM32.svg)](https://dev.st.com/stm32cube-docs/examples/arch-v1/en/more/more_toc.html "An offline version is also available in the STM32Cube firmware package.")
-
-
-## __6. License__
-
-Copyright (c) 2026 STMicroelectronics.
-
-This software is licensed under terms that can be found in the LICENSE file in the root directory  
-of this software component.  
-If no LICENSE file comes with this software, it is provided AS-IS.
-=======
 # SplitSpeak
-Track my interval exercise timings
->>>>>>> b1ec15e97a666de6c47048dcf86d2612ad3b1ddb
+
+A talking run-timing gate for a run / interval workout, built on an STM32 
+NUCLEO-C5A3ZG board with FreeRTOS, LwIP and a VL53L1X Time-of-Flight laser 
+distance sensor.
+
+Place the sensor at the finish line. SplitSpeak watches the line, calls out 
+every split with a built-in robotic voice, and uploads the split to 
+[g-dc.be](https://g-dc.be) over Wi-Fi/Ethernet (plain HTTP).
+
+---
+
+## 1. The principle: how SplitSpeak tracks your run
+
+```
+             sensor gate at the finish line
+             |
+             |    1. runner approaches:    distance > 40 cm
+             |       the gate is "armed" for a pass
+             v
+       ~~~ ~~~ ~~~
+             |
+             |    2. runner crosses:       distance <= 40 cm
+             |       red LED lights up while inside the gate
+             v
+             (pass edge scores a split)
+```
+
+1. **Watch the line.** The VL53L1X sensor free-ranges continuously in short 
+   distance mode with a 20 ms timing budget (a new distance sample roughly 
+   every 20 ms). Nothing is timed while no runner is present.
+2. **Arm on approach.** While the distance stays above the 40 cm threshold 
+   (`RUN_PASS_THRESHOLD_MM`, `main.c`), the gate is armed but no split is 
+   scored. The red LED (PG1) is off.
+3. **Detect the pass.** When a runner crosses into the 40 cm zone, the red LED 
+   lights to show gate occupancy. The split is scored on the *edge* into the 
+   zone, so a runner lingering inside the gate (or stepping through slowly) is 
+   scored only once.
+4. **Time the interval.** The split is the elapsed time since the previous 
+   pass (or since the 3-2-1 countdown at the start of the run), measured with 
+   the FreeRTOS tick counter.
+5. **Speak the split.** Each split is spoken aloud through the DAC with the 
+   built-in Talkie LPC-10 speech synthesizer, using clock vocabulary: 
+   "oh five", "thirteen", "one twenty five".
+6. **Upload the split.** In parallel, the split is queued and POSTed to 
+   `g-dc.be` as `split=<min>:<sec>` (e.g. `split=1:25`), so a slow network 
+   never blocks the lap detection.
+
+### Run control
+
+- **PE13 button** starts and stops the run. While the run is active the PC0 
+  LED blinks.
+- A voice countdown - "3", "2", "1", "START" - plays before the first pass of 
+  each run, so the timer starts fair and square.
+- **PC13 user button** speaks the current time-of-day ("Good morning. The time 
+  is eleven thirty six A M") and also POSTs it as `splittime=YYYY-MM-DD HH:MM:SS`.
+
+### Speech output
+
+All audio comes from the Talkie LPC-10 speech engine rendered on DAC1 OUT1 
+(PA4) at 8 kHz, no external speaker driver needed:
+
+| Event                | Spoken                                              |
+|----------------------|-----------------------------------------------------|
+| Boot                 | "START UP"                                          |
+| Internet connected   | "CONNECTED"                                         |
+| Run start            | "3" ... "2" ... "1" ... "START"                     |
+| Each split           | split time in clock words ("one twenty five")       |
+| Time check (PC13)    | "Good evening. The time is nine fifteen P M"        |
+
+The whole-word hours (ONE..TWELVE), teens, tens, "OH", "O'CLOCK" and A.M./P.M. 
+frames come from the Talkie "Vocab_US_Clock" vocabulary (see 
+`talkie_clock_vocab.h`).
+
+## 2. Hardware setup
+
+| Signal            | Pin  | Notes                                             |
+|-------------------|------|---------------------------------------------------|
+| VL53L1X I2C SCL   | PB6  | I2C1 @ 100 kHz                                    |
+| VL53L1X I2C SDA   | PB7  |                                                   |
+| VL53L1X XSHUT     | PB5  | sensor reset; re-initialized at the start of every run |
+| VL53L1X GPIO1     | PH1  | data-ready interrupt (data-ready is also polled)  |
+| Speaker (DAC1_OUT1)| PA4 | amplified speaker for Talkie speech               |
+| Red distance LED  | PG1  | active-low; on while a runner is inside the gate  |
+| Run LED           | PC0  | blinks while the run is active                    |
+| Green status LED  | PA5  | STLINK status LED; on when SNTP sync is up         |
+| Run start/stop    | PE13 | press to start the run, press again to stop it    |
+| User button       | PC13 | speaks and posts the current time                 |
+
+Gate distance threshold: 40 cm (`RUN_PASS_THRESHOLD_MM` in `main.c`).
+
+## 3. Network
+
+The firmware is based on the ST *lwip_sntp_client_freertos* example:
+
+- DHCP acquires the IP address (static fallback after a timeout; see 
+  `app_config.h`), mDNS announces the hostname.
+- An SNTP client periodically syncs the RTC so the time announcements and the 
+  POSTed timestamps are correct.
+- HTTP POSTs to `g-dc.be` (port 83):
+  - every pass: `split=<min>:<sec>`
+  - user button: `splittime=YYYY-MM-DD HH:MM:SS`
+
+## 4. Project layout
+
+| File                   | Purpose                                              |
+|------------------------|------------------------------------------------------|
+| `main.c`               | run logic, VL53L1X driver, Talkie LPC-10 speech, split detection and speaking |
+| `talkie_clock_vocab.h` | Talkie US clock word frames used for fluent speech   |
+| `app_splitspeak.c`     | queues splits, POSTs them over HTTP                  |
+| `app_sntp_client.c`    | SNTP time sync into the RTC                          |
+| `app_lwip.c`           | network stack, DHCP, mDNS                            |
+
+## 5. License
+
+Firmware sources are licensed per the LICENSE file in the repository root. 
+The speech data in `talkie_clock_vocab.h` comes from the [Talkie 
+library](https://github.com/going-digital/Talkie) (Vocab_US_Clock), 
+Copyright 2011 Peter Knight, GPLv2.
