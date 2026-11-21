@@ -139,8 +139,9 @@ static void split_speak_task(void *argument)
   }
 }
 
-/* Blocks on the split queue and POSTs each lap time as split=<sec>.<tenths>.
- * Runs on its own task so a slow network never blocks the lap detection. */
+/* Blocks on the split queue and POSTs each lap time as split=<min>:<sec>,
+ * e.g. 85200 ms -> split=1:25. Runs on its own task so a slow network never
+ * blocks the lap detection. */
 static void split_post_task(void *argument)
 {
   uint32_t split_ms;
@@ -150,10 +151,11 @@ static void split_post_task(void *argument)
   {
     if (xQueueReceive(split_queue, &split_ms, portMAX_DELAY) == pdTRUE)
     {
+      const uint32_t seconds_total = split_ms / 1000U;
       char body[24];
-      (void)snprintf(body, sizeof(body), "split=%lu.%1lu",
-                     (unsigned long)(split_ms / 1000U),
-                     (unsigned long)((split_ms / 100U) % 10U));
+      (void)snprintf(body, sizeof(body), "split=%lu:%02lu",
+                     (unsigned long)(seconds_total / 60U),
+                     (unsigned long)(seconds_total % 60U));
       split_speak_post(body);
     }
   }
