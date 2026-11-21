@@ -57,6 +57,7 @@ static hal_status_t vl53l1_set_short_distance_mode(void);
 static hal_status_t vl53l1_set_timing_budget_us(uint32_t budget_us);
 static void vl53l1_deinit(void);
 static void lpc_speak_startup(void);
+static void speak_count_words(uint32_t value);
 static void speak_minute_words(uint32_t minutes);
 static void lpc_speak_lap_time(uint32_t elapsed_ms);
 
@@ -331,8 +332,31 @@ static void lpc_speak_startup(void)
   lpc_sample(LPC_DAC_MID);
 }
 
-/* Speak minutes (0..59) as whole words: "oh five", "thirteen",
- * "twenty six", "o'clock" for zero. */
+/* Speak a whole count (1..59) with clock words: "three", "thirteen",
+ * "twenty six". Used for whole minutes in a split. */
+static void speak_count_words(uint32_t value)
+{
+  value %= 60U; /* splits are minute:second readings; keep the table in range */
+  if (value < 10U)
+  {
+    talkie_say_word(talkie_minutes_ones[value]);
+  }
+  else if (value < 20U)
+  {
+    talkie_say_word(talkie_teens[value - 10U]);
+  }
+  else
+  {
+    talkie_say_word(talkie_minutes_tens[(value / 10U) - 2U]);
+    if ((value % 10U) != 0U)
+    {
+      talkie_say_word(talkie_minutes_ones[value % 10U]);
+    }
+  }
+}
+
+/* Speak minutes (0..59) of a wall-clock time as whole words: "oh five",
+ * "thirteen", "twenty six", "o'clock" for zero. */
 static void speak_minute_words(uint32_t minutes)
 {
   if (minutes == 0U)
@@ -344,17 +368,9 @@ static void speak_minute_words(uint32_t minutes)
     talkie_say_word(talkie_oh);
     talkie_say_word(talkie_minutes_ones[minutes]);
   }
-  else if (minutes < 20U)
-  {
-    talkie_say_word(talkie_teens[minutes - 10U]);
-  }
   else
   {
-    talkie_say_word(talkie_minutes_tens[(minutes / 10U) - 2U]);
-    if ((minutes % 10U) != 0U)
-    {
-      talkie_say_word(talkie_minutes_ones[minutes % 10U]);
-    }
+    speak_count_words(minutes);
   }
 }
 
@@ -424,21 +440,28 @@ static void run_countdown(void)
   lpc_silence(one_second / 2U);
 }
 
-/* Speak a split time rounded to the nearest second as whole words:
+/* Speak a split time with the clock vocabulary, read as minutes and seconds
+ * (never "o'clock" - that is reserved for the wall-clock announcement):
  * 12780 ms -> "thirteen", 85200 ms -> "one twenty five",
- * 5000 ms -> "oh five". */
+ * 5000 ms -> "oh five", 60000 ms -> "one". A sub-half-second split is silent. */
 static void lpc_speak_lap_time(uint32_t elapsed_ms)
 {
-  uint32_t seconds = (elapsed_ms + 500U) / 1000U;
-  const uint32_t minutes = seconds / 60U;
+  uint32_t seconds_total = (elapsed_ms + 500U) / 1000U;
+  const uint32_t minutes = seconds_total / 60U;
 
-  seconds %= 60U;
+  seconds_total %= 60U;
   if (minutes > 0U)
   {
-    talkie_say_word(talkie_hours12[(minutes - 1U) % 12U]);
-    lpc_silence(LPC_SAMPLE_RATE_HZ / 10U);
+    speak_count_words(minutes);
+    if (seconds_total > 0U)
+    {
+      lpc_silence(LPC_SAMPLE_RATE_HZ / 10U);
+    }
   }
-  speak_minute_words(seconds);
+  if (seconds_total > 0U)
+  {
+    speak_minute_words(seconds_total);
+  }
   lpc_sample(LPC_DAC_MID);
 }
 
