@@ -4,13 +4,13 @@
         {
             "type": "stlinkgdbtarget",
             "request": "launch",
-            "name": "SplitSpeakV2: Debug STM32C5A3ZG",
+            "name": "SplitSpeak: Debug STM32C5A3ZG",
             "cwd": "${workspaceFolder}",
-            "program": "${workspaceFolder}/build/debug_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf",
+            "program": "${workspaceFolder}/build/debug_GCC_NUCLEO-C5A3ZG/splitspeak.elf",
             "imagesAndSymbols": [
                 {
-                    "imageFileName": "${workspaceFolder}/build/debug_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf",
-                    "symbolFileName": "${workspaceFolder}/build/debug_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf"
+                    "imageFileName": "${workspaceFolder}/build/debug_GCC_NUCLEO-C5A3ZG/splitspeak.elf",
+                    "symbolFileName": "${workspaceFolder}/build/debug_GCC_NUCLEO-C5A3ZG/splitspeak.elf"
                 }
             ],
             "deviceName": "STM32C5A3ZGT6",
@@ -26,13 +26,13 @@
         {
             "type": "stlinkgdbtarget",
             "request": "launch",
-            "name": "SplitSpeakV2: Release STM32C5A3ZG",
+            "name": "SplitSpeak: Release STM32C5A3ZG",
             "cwd": "${workspaceFolder}",
-            "program": "${workspaceFolder}/build/release_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf",
+            "program": "${workspaceFolder}/build/release_GCC_NUCLEO-C5A3ZG/splitspeak.elf",
             "imagesAndSymbols": [
                 {
-                    "imageFileName": "${workspaceFolder}/build/release_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf",
-                    "symbolFileName": "${workspaceFolder}/build/release_GCC_NUCLEO-C5A3ZG/lwip_sntp_client_freertos.elf"
+                    "imageFileName": "${workspaceFolder}/build/release_GCC_NUCLEO-C5A3ZG/splitspeak.elf",
+                    "symbolFileName": "${workspaceFolder}/build/release_GCC_NUCLEO-C5A3ZG/splitspeak.elf"
                 }
             ],
             "deviceName": "STM32C5A3ZGT6",
