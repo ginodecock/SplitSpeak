@@ -31,8 +31,8 @@ extern "C" {
 /* Exported macros -----------------------------------------------------------*/
 /* Exported functions ------------------------------------------------------- */
 void HardFault_Handler(void);
-void lpc_speak_current_time(void);
-void lpc_speak_connected(void);
+void audio_speak_current_time(void);
+void audio_speak_connected(void);
 
 #ifdef __cplusplus
 }

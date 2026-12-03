@@ -1,0 +1,8 @@
+C to avoid clicks | Low pass 1600Hz
+                   _____
+  D3 >-----||-----|_____|-----+-----> to Power amplifier
+         100nF      10k       |
+                             ---
+                             --- 10 nF
+                              |
+                             _|_ GND

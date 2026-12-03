@@ -123,7 +123,7 @@ static void split_speak_task(void *argument)
       char body[40];
       char formatted_time[20];
 
-      lpc_speak_current_time();
+      audio_speak_current_time();
       if (app_sntp_format_time(formatted_time, sizeof(formatted_time)) >= 0)
       {
         (void)snprintf(body, sizeof(body), "splittime=%s", formatted_time);

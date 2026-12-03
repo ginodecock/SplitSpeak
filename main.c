@@ -21,7 +21,7 @@
 #include "app_splitspeak.h"
 #include "app_lwip.h"
 #include "app_sntp_client.h"
-#include "talkie_clock_vocab.h"
+#include "audio_samples.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "stm32c5xx_drivers/utils/i2c_timing/stm32_utils_i2c.h"
@@ -56,10 +56,10 @@ static bool vl53l1_init(void);
 static hal_status_t vl53l1_set_short_distance_mode(void);
 static hal_status_t vl53l1_set_timing_budget_us(uint32_t budget_us);
 static void vl53l1_deinit(void);
-static void lpc_speak_startup(void);
-static void speak_count_words(uint32_t value);
-static void speak_minute_words(uint32_t minutes);
-static void lpc_speak_lap_time(uint32_t elapsed_ms);
+static void audio_speak_startup(void);
+static void audio_play_clip(audio_clip_id_t clip_id);
+static void audio_speak_number(uint32_t value);
+static void audio_speak_lap_time(uint32_t elapsed_ms);
 
 /* Set to 1 (e.g. -DVL53L1_I2C_SCAN_ENABLE=1) to scan the bus at startup.
  * Debug only: each empty address busy-waits for the probe timeout. */
@@ -112,211 +112,61 @@ static volatile bool run_active = false;
 static hal_i2c_handle_t vl53l1_i2c;
 static const char *vl53l1_init_stage = "not started";
 
-/* PA4 is DAC1_OUT1.  These are the canonical Talkie LPC parameters and the
- * START/UP vocabulary frames from the Talkie US vocabulary. */
-#define LPC_SAMPLE_RATE_HZ             8000U
-#define LPC_DAC_MID                    2048U
-#define LPC_FRAME_SAMPLES              200U
+/* PA4 is DAC1_OUT1.  Audio clips are 16 kHz 8-bit unsigned PCM in audio_samples.h. */
 
-static const uint8_t talkie_energy[16] =
-  {0, 2, 3, 4, 5, 7, 10, 15, 20, 32, 41, 57, 81, 114, 161, 255};
-static const uint8_t talkie_period[64] = {
-  0,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,
-  31,32,33,34,35,36,37,38,39,40,41,42,43,45,47,49,
-  51,53,54,57,59,61,63,66,69,71,73,77,79,81,85,87,
-  92,95,99,102,106,110,115,119,123,128,133,138,143,149,154,160
-};
-static const int16_t talkie_k1[32] = {
- -32064,-31872,-31808,-31680,-31552,-31424,-31232,-30848,
- -30592,-30336,-30016,-29696,-29376,-28928,-28480,-27968,
- -26368,-24256,-21632,-18368,-14528,-10048,-5184,0,
-  5184,10048,14528,18368,21632,24256,26368,27968
-};
-static const int16_t talkie_k2[32] = {
- -20992,-19328,-17536,-15552,-13440,-11200,-8768,-6272,
- -3712,-1088,1536,4160,6720,9216,11584,13824,
-  15936,17856,19648,21248,22656,24000,25152,26176,
-  27072,27840,28544,29120,29632,30080,30464,32384
-};
-static const int8_t talkie_k3[16] = {-110,-97,-83,-70,-56,-43,-29,-16,-2,11,25,38,52,65,79,92};
-static const int8_t talkie_k4[16] = {-82,-68,-54,-40,-26,-12,1,15,29,43,57,71,85,99,113,126};
-static const int8_t talkie_k5[16] = {-82,-70,-59,-47,-35,-24,-12,-1,11,23,34,46,57,69,81,92};
-static const int8_t talkie_k6[16] = {-64,-53,-42,-31,-20,-9,3,14,25,36,47,58,69,80,91,102};
-static const int8_t talkie_k7[16] = {-77,-65,-53,-41,-29,-17,-5,7,19,31,43,55,67,79,90,102};
-static const int8_t talkie_k8[8] = {-64,-40,-16,7,31,55,79,102};
-static const int8_t talkie_k9[8] = {-64,-44,-24,-4,16,37,57,77};
-static const int8_t talkie_k10[8] = {-51,-33,-15,4,22,32,59,77};
-static const int8_t talkie_chirp[20] = {0,3,15,40,76,108,113,80,37,38,76,68,26,50,59,19,55,26,37,31};
-
-static const uint8_t talkie_start[] = {
-  0x0C,0x78,0xC6,0x95,0x01,0x3F,0xA5,0x28,0xE0,0xB7,0x52,0x0B,0x04,0xE0,0xB7,0x54,
-  0x04,0x4E,0x51,0xAA,0x42,0x35,0x40,0x01,0x43,0xBA,0x31,0x60,0x73,0xB5,0x55,0xE6,
-  0x98,0xEA,0xA5,0x5B,0x46,0x9D,0x5D,0x6B,0x0E,0xF5,0x19,0x75,0xB1,0xC7,0xBE,0x94,
-  0xBB,0x55,0xB9,0x1B,0x9F,0xD8,0xAD,0x5E,0xB5,0xB2,0x0C,0xA3,0x71,0xED,0x90,0x8A,
-  0xBA,0xD8,0x55,0x22,0x09,0x02,0xA7,0x28,0x55,0xA1,0x1A,0x00,0x10,0x80,0x21,0xDD,
-  0x14,0xB0,0xB9,0x1A,0x02,0xA7,0x28,0x55,0xA1,0x1A,0xFF,0x0F
-};
-static const uint8_t talkie_up[] = {
-  0x69,0x2C,0x6A,0x32,0xCC,0x97,0xAC,0xA1,0xC8,0x4D,0x37,0x5F,0xB3,0xFA,0xA2,0x36,
-  0x42,0x63,0xC9,0x6A,0x93,0x9B,0x08,0xCD,0x25,0xAB,0xCD,0x76,0x32,0x25,0x96,0x94,
-  0x21,0x96,0x4A,0x97,0xB9,0xE3,0xA6,0xD0,0x3D,0x2C,0xF6,0x0A,0x02,0xA7,0x28,0x55,
-  0xA1,0x1A,0x00,0x00,0x04,0x70,0x2E,0x44,0x00,0x39,0xB9,0x23,0x20,0x35,0xD7,0xFF,
-  0x07
-};
-/* Talkie US vocabulary "CONNECTED" */
-static const uint8_t talkie_connected[] = {
-  0x06,0xA8,0xD5,0x29,0x24,0x3D,0xAC,0xB3,0x52,0xE6,0x55,0x97,
-  0xA0,0x56,0x12,0x8D,0x4F,0xDB,0x9C,0x6A,0x4B,0x2C,0x2D,0xDD,
-  0xC8,0xA8,0xEE,0xE9,0xB4,0xF6,0xAB,0x6B,0x4E,0xB5,0x28,0x93,
-  0xAC,0xB6,0xC5,0x66,0x4F,0xDB,0x7C,0xBB,0xDB,0xEF,0x69,0x9E,
-  0xE5,0x69,0xA1,0x39,0x3C,0x96,0x20,0x50,0x84,0x72,0x17,0x91,
-  0x0D,0x00,0x20,0x80,0xA5,0xC3,0x1C,0xB0,0xEC,0x97,0x05,0x18,
-  0xD0,0xCB,0xDA,0xFF,0x03
-};
-/* Talkie US vocabulary digits kept for the countdown: 3, 2, 1. */
-static const uint8_t talkie_digit_1[] = {0x66,0x4E,0xA8,0x7A,0x8D,0xED,0xC4,0xB5,0xCD,0x89,0xD4,0xBC,0xA2,0xDB,0xD1,0x27,0xBE,0x33,0x4C,0xD9,0x4F,0x9B,0x4D,0x57,0x8A,0x76,0xBE,0xF5,0xA9,0xAA,0x2E,0x4F,0xD5,0xCD,0xB7,0xD9,0x43,0x5B,0x87,0x13,0x4C,0x0D,0xA7,0x75,0xAB,0x7B,0x3E,0xE3,0x19,0x6F,0x7F,0xA7,0xA7,0xF9,0xD0,0x30,0x5B,0x1D,0x9E,0x9A,0x34,0x44,0xBC,0xB6,0x7D,0xFE,0x1F};
-static const uint8_t talkie_digit_2[] = {0x06,0xB8,0x59,0x34,0x00,0x27,0xD6,0x38,0x60,0x58,0xD3,0x91,0x55,0x2D,0xAA,0x65,0x9D,0x4F,0xD1,0xB8,0x39,0x17,0x67,0xBF,0xC5,0xAE,0x5A,0x1D,0xB5,0x7A,0x06,0xF6,0xA9,0x7D,0x9D,0xD2,0x6C,0x55,0xA5,0x26,0x75,0xC9,0x9B,0xDF,0xFC,0x6E,0x0E,0x63,0x3A,0x34,0x70,0xAF,0x3E,0xFF,0x1F};
-static const uint8_t talkie_digit_3[] = {0x0C,0xE8,0x2E,0x94,0x01,0x4D,0xBA,0x4A,0x40,0x03,0x16,0x68,0x69,0x36,0x1C,0xE9,0xBA,0xB8,0xE5,0x39,0x70,0x72,0x84,0xDB,0x51,0xA4,0xA8,0x4E,0xA3,0xC9,0x77,0xB1,0xCA,0xD6,0x52,0xA8,0x71,0xED,0x2A,0x7B,0x4B,0xA6,0xE0,0x37,0xB7,0x5A,0xDD,0x48,0x8E,0x94,0xF1,0x64,0xCE,0x6D,0x19,0x55,0x91,0xBC,0x6E,0xD7,0xAD,0x1E,0xF5,0xAA,0x77,0x7A,0xC6,0x70,0x22,0xCD,0xC7,0xF9,0x89,0xCF,0xFF,0x03};
-
-/* Whole-word lookup tables for fluent clock speech. */
-static const uint8_t *const talkie_hours12[12] = {
-  talkie_one, talkie_two, talkie_three, talkie_four, talkie_five, talkie_six,
-  talkie_seven, talkie_eight, talkie_nine, talkie_ten, talkie_eleven, talkie_twelve
-};
-static const uint8_t *const talkie_teens[10] = {
-  talkie_ten, talkie_eleven, talkie_twelve, talkie_thirteen, talkie_fourteen,
-  talkie_fifteen, talkie_sixteen, talkie_seventeen, talkie_eighteen, talkie_nineteen
-};
-static const uint8_t *const talkie_minutes_tens[4] = {
-  talkie_twenty, talkie_thirty, talkie_forty, talkie_fifty
-};
-static const uint8_t *const talkie_minutes_ones[10] = {
-  talkie_oclock /* 0 placeholder, never indexed */,
-  talkie_one, talkie_two, talkie_three, talkie_four, talkie_five,
-  talkie_six, talkie_seven, talkie_eight, talkie_nine
-};
-
-static void lpc_sample(uint16_t sample)
+static void audio_sample(uint16_t sample)
 {
   LL_DAC_ConvertData12RightAligned(DAC1, LL_DAC_CHANNEL_1, sample);
   LL_DAC_TrigSWConversion(DAC1, LL_DAC_CHANNEL_1);
 }
 
-static void lpc_wait_sample(uint32_t start, uint32_t cycles_per_sample)
+static void audio_wait_sample(uint32_t start, uint32_t cycles_per_sample)
 {
   while ((uint32_t)(DWT->CYCCNT - start) < cycles_per_sample) { }
 }
 
-static void lpc_silence(uint32_t sample_count)
+static void audio_silence(uint32_t duration_ms)
 {
-  const uint32_t cycles_per_sample = SystemCoreClock / LPC_SAMPLE_RATE_HZ;
+  const uint32_t cycles_per_sample = SystemCoreClock / AUDIO_SAMPLE_RATE_HZ;
+  uint32_t sample_count = (AUDIO_SAMPLE_RATE_HZ * duration_ms) / 1000U;
+
   while (sample_count-- != 0U)
   {
     const uint32_t start = DWT->CYCCNT;
-    lpc_sample(LPC_DAC_MID);
-    lpc_wait_sample(start, cycles_per_sample);
+    audio_sample(AUDIO_DAC_MID);
+    audio_wait_sample(start, cycles_per_sample);
   }
 }
 
-static uint8_t talkie_reverse8(uint8_t value)
+static void audio_play_clip(audio_clip_id_t clip_id)
 {
-  value = (uint8_t)((value >> 4) | (value << 4));
-  value = (uint8_t)(((value & 0xCCU) >> 2) | ((value & 0x33U) << 2));
-  return (uint8_t)(((value & 0xAAU) >> 1) | ((value & 0x55U) << 1));
-}
+  const audio_clip_t *clip;
+  const uint8_t *samples;
+  const uint32_t cycles_per_sample = SystemCoreClock / AUDIO_SAMPLE_RATE_HZ;
+  uint32_t i;
 
-static uint8_t talkie_get_bits(const uint8_t *data, uint32_t *bit_pos, uint8_t count)
-{
-  uint8_t value = 0U;
-  uint8_t i;
-  for (i = 0U; i < count; ++i)
+  if ((uint32_t)clip_id >= (uint32_t)AUDIO_CLIP_COUNT)
   {
-    const uint8_t byte = talkie_reverse8(data[*bit_pos >> 3U]);
-    value = (uint8_t)((value << 1U) | ((byte >> (7U - (*bit_pos & 7U))) & 1U));
-    ++(*bit_pos);
+    return;
   }
-  return value;
-}
 
-static void talkie_say_word(const uint8_t *data)
-{
-  const uint32_t cycles_per_sample = SystemCoreClock / LPC_SAMPLE_RATE_HZ;
-  int32_t x[10] = {0};
-  int16_t k1 = 0, k2 = 0;
-  int8_t k3 = 0, k4 = 0, k5 = 0, k6 = 0, k7 = 0, k8 = 0, k9 = 0, k10 = 0;
-  uint8_t period = 0U;
-  uint8_t energy = 0U;
-  uint8_t period_counter = 0U;
-  uint32_t bit_pos = 0U;
-  uint16_t frame_sample;
-  uint8_t repeat;
-
-  for (;;)
+  clip = &audio_clips[clip_id];
+  samples = &audio_pcm_data[clip->offset];
+  for (i = 0U; i < clip->length; ++i)
   {
-    const uint8_t frame_energy = talkie_get_bits(data, &bit_pos, 4U);
-    if (frame_energy == 0x0FU) break;
-    energy = talkie_energy[frame_energy];
-    repeat = 0U;
-    if (frame_energy != 0U)
-    {
-      repeat = talkie_get_bits(data, &bit_pos, 1U);
-      period = talkie_period[talkie_get_bits(data, &bit_pos, 6U)];
-      if (repeat == 0U)
-      {
-        k1 = talkie_k1[talkie_get_bits(data, &bit_pos, 5U)];
-        k2 = talkie_k2[talkie_get_bits(data, &bit_pos, 5U)];
-        k3 = talkie_k3[talkie_get_bits(data, &bit_pos, 4U)];
-        k4 = talkie_k4[talkie_get_bits(data, &bit_pos, 4U)];
-        if (period != 0U)
-        {
-          k5 = talkie_k5[talkie_get_bits(data, &bit_pos, 4U)];
-          k6 = talkie_k6[talkie_get_bits(data, &bit_pos, 4U)];
-          k7 = talkie_k7[talkie_get_bits(data, &bit_pos, 4U)];
-          k8 = talkie_k8[talkie_get_bits(data, &bit_pos, 3U)];
-          k9 = talkie_k9[talkie_get_bits(data, &bit_pos, 3U)];
-          k10 = talkie_k10[talkie_get_bits(data, &bit_pos, 3U)];
-        }
-      }
-    }
-
-    for (frame_sample = 0U; frame_sample < LPC_FRAME_SAMPLES; ++frame_sample)
-    {
-      const uint32_t start = DWT->CYCCNT;
-      int32_t u[11];
-      int32_t output;
-      if (period != 0U)
-      {
-        period_counter = (period_counter < period) ? (uint8_t)(period_counter + 1U) : 0U;
-        u[10] = (period_counter < sizeof(talkie_chirp)) ?
-                ((talkie_chirp[period_counter] * (uint32_t)energy) >> 8U) : 0;
-      }
-      else
-      {
-        static uint16_t random_state = 1U;
-        random_state = (uint16_t)((random_state >> 1U) ^ ((random_state & 1U) ? 0xB800U : 0U));
-        u[10] = (random_state & 1U) ? energy : -(int32_t)energy;
-      }
-      u[9] = u[10] - ((k10 * x[9]) >> 7); u[8] = u[9] - ((k9 * x[8]) >> 7);
-      u[7] = u[8] - ((k8 * x[7]) >> 7);   u[6] = u[7] - ((k7 * x[6]) >> 7);
-      u[5] = u[6] - ((k6 * x[5]) >> 7);   u[4] = u[5] - ((k5 * x[4]) >> 7);
-      u[3] = u[4] - ((k4 * x[3]) >> 7);   u[2] = u[3] - ((k3 * x[2]) >> 7);
-      u[1] = u[2] - (((int32_t)k2 * x[1]) >> 15);
-      u[0] = u[1] - (((int32_t)k1 * x[0]) >> 15);
-      x[9] = x[8] + ((k9 * u[8]) >> 7); x[8] = x[7] + ((k8 * u[7]) >> 7);
-      x[7] = x[6] + ((k7 * u[6]) >> 7); x[6] = x[5] + ((k6 * u[5]) >> 7);
-      x[5] = x[4] + ((k5 * u[4]) >> 7); x[4] = x[3] + ((k4 * u[3]) >> 7);
-      x[3] = x[2] + ((k3 * u[2]) >> 7); x[2] = x[1] + (((int32_t)k2 * u[1]) >> 15);
-      x[1] = x[0] + (((int32_t)k1 * u[0]) >> 15); x[0] = u[0];
-      output = LPC_DAC_MID + (u[0] * 4);
-      if (output < 0) output = 0;
-      if (output > 4095) output = 4095;
-      lpc_sample((uint16_t)output);
-      lpc_wait_sample(start, cycles_per_sample);
-    }
+    const uint32_t start = DWT->CYCCNT;
+    /* Map 8-bit unsigned PCM (0..255, silence = 128) to 12-bit DAC (0..4095, mid = 2048). */
+    audio_sample((uint16_t)samples[i] << 4U);
+    audio_wait_sample(start, cycles_per_sample);
   }
 }
 
-static void lpc_speak_startup(void)
+static void audio_speak_number(uint32_t value)
+{
+  audio_play_clip((audio_clip_id_t)(value % 60U));
+}
+
+static void audio_speak_startup(void)
 {
   CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
   DWT->CYCCNT = 0U;
@@ -327,142 +177,71 @@ static void lpc_speak_startup(void)
   LL_DAC_SetTriggerSource(DAC1, LL_DAC_CHANNEL_1, LL_DAC_TRIGGER_SOFTWARE);
   LL_DAC_SetOutputBuffer(DAC1, LL_DAC_CHANNEL_1, LL_DAC_OUTPUT_BUFFER_ENABLE);
   LL_DAC_Enable(DAC1, LL_DAC_CHANNEL_1);
-  talkie_say_word(talkie_start);
-  talkie_say_word(talkie_up);
-  lpc_sample(LPC_DAC_MID);
+  audio_play_clip(AUDIO_CLIP_STARTUP);
+  audio_sample(AUDIO_DAC_MID);
 }
 
-/* Speak a whole count (1..59) with clock words: "three", "thirteen",
- * "twenty six". Used for whole minutes in a split. */
-static void speak_count_words(uint32_t value)
-{
-  value %= 60U; /* splits are minute:second readings; keep the table in range */
-  if (value < 10U)
-  {
-    talkie_say_word(talkie_minutes_ones[value]);
-  }
-  else if (value < 20U)
-  {
-    talkie_say_word(talkie_teens[value - 10U]);
-  }
-  else
-  {
-    talkie_say_word(talkie_minutes_tens[(value / 10U) - 2U]);
-    if ((value % 10U) != 0U)
-    {
-      talkie_say_word(talkie_minutes_ones[value % 10U]);
-    }
-  }
-}
-
-/* Speak minutes (0..59) of a wall-clock time as whole words: "oh five",
- * "thirteen", "twenty six", "o'clock" for zero. */
-static void speak_minute_words(uint32_t minutes)
-{
-  if (minutes == 0U)
-  {
-    talkie_say_word(talkie_oclock);
-  }
-  else if (minutes < 10U)
-  {
-    talkie_say_word(talkie_oh);
-    talkie_say_word(talkie_minutes_ones[minutes]);
-  }
-  else
-  {
-    speak_count_words(minutes);
-  }
-}
-
-/* Announce the current wall-clock time with the Talkie US clock vocabulary:
- * "Good morning.  The time is eleven thirty six A M."
- * Words come from the Talkie "Vocab_US_Clock" set (see talkie_clock_vocab.h). */
-void lpc_speak_current_time(void)
+/* Announce the current 24-hour wall-clock time using 0..59 PCM clips:
+ * e.g. 14:36 -> "14", "36"; 09:05 -> "9", "0", "5"; 14:00 -> "14", "0", "0". */
+void audio_speak_current_time(void)
 {
   const uint32_t now = app_sntp_get_unix_time();
   const uint32_t hour24 = (now / 3600U) % 24U;
   const uint32_t minute = (now / 60U) % 60U;
-  const uint32_t hour12 = hour24 % 12U;
-  const uint32_t hour12_word = (hour12 == 0U) ? 12U : hour12;
 
-  /* Greeting by time of day */
-  talkie_say_word(talkie_good);
-  if (hour24 < 12U)
+  audio_speak_number(hour24);
+  audio_silence(120U);
+
+  if (minute < 10U)
   {
-    talkie_say_word(talkie_morning);
+    audio_speak_number(0U);
+    audio_silence(60U);
   }
-  else if (hour24 < 18U)
-  {
-    talkie_say_word(talkie_afternoon);
-  }
-  else
-  {
-    talkie_say_word(talkie_evening);
-  }
-  lpc_silence(LPC_SAMPLE_RATE_HZ / 5U);
-
-  talkie_say_word(talkie_the);
-  talkie_say_word(talkie_time);
-  talkie_say_word(talkie_is);
-  lpc_silence(LPC_SAMPLE_RATE_HZ / 10U);
-
-  /* Hour as a word: ONE .. TWELVE */
-  talkie_say_word(talkie_hours12[hour12_word - 1U]);
-  lpc_silence(LPC_SAMPLE_RATE_HZ / 10U);
-
-  speak_minute_words(minute);
-  lpc_silence(LPC_SAMPLE_RATE_HZ / 10U);
-
-  talkie_say_word((hour24 < 12U) ? talkie_am : talkie_pm);
-  lpc_sample(LPC_DAC_MID);
+  audio_speak_number(minute);
+  audio_sample(AUDIO_DAC_MID);
 }
 
-void lpc_speak_connected(void)
+void audio_speak_connected(void)
 {
-  talkie_say_word(talkie_connected);
-  lpc_sample(LPC_DAC_MID);
+  audio_play_clip(AUDIO_CLIP_CONNECTED);
+  audio_sample(AUDIO_DAC_MID);
 }
 
-/* Voice countdown before timing starts: "3", "2", "1", then START.
- * The existing Talkie vocabulary has no "GO", so START stands in for it. */
+/* Voice countdown before timing starts: "3, 2, 1, go" from PCM WAV. */
 static void run_countdown(void)
 {
-  const uint32_t one_second = LPC_SAMPLE_RATE_HZ;
-
-  lpc_silence(one_second / 2U);
-  talkie_say_word(talkie_digit_3);
-  lpc_silence(one_second);
-  talkie_say_word(talkie_digit_2);
-  lpc_silence(one_second);
-  talkie_say_word(talkie_digit_1);
-  lpc_silence(one_second / 2U);
-  talkie_say_word(talkie_start);
-  lpc_silence(one_second / 2U);
+  audio_play_clip(AUDIO_CLIP_COUNTDOWN);
+  audio_sample(AUDIO_DAC_MID);
 }
 
-/* Speak a split time with the clock vocabulary, read as minutes and seconds
- * (never "o'clock" - that is reserved for the wall-clock announcement):
- * 12780 ms -> "thirteen", 85200 ms -> "one twenty five",
- * 5000 ms -> "oh five", 60000 ms -> "one". A sub-half-second split is silent. */
-static void lpc_speak_lap_time(uint32_t elapsed_ms)
+/* Speak a split time using 0..59 PCM clips as minutes and seconds:
+ * 12780 ms -> "13", 85200 ms -> "1", "25", 65000 ms -> "1", "0", "5",
+ * 60000 ms -> "1". A sub-half-second split is silent. */
+static void audio_speak_lap_time(uint32_t elapsed_ms)
 {
-  uint32_t seconds_total = (elapsed_ms + 500U) / 1000U;
-  const uint32_t minutes = seconds_total / 60U;
+  const uint32_t seconds_total = (elapsed_ms + 500U) / 1000U;
+  const uint32_t minutes = (seconds_total / 60U) % 60U;
+  const uint32_t seconds = seconds_total % 60U;
 
-  seconds_total %= 60U;
   if (minutes > 0U)
   {
-    speak_count_words(minutes);
-    if (seconds_total > 0U)
+    audio_speak_number(minutes);
+    if (seconds > 0U)
     {
-      lpc_silence(LPC_SAMPLE_RATE_HZ / 10U);
+      audio_silence(120U);
+      if (seconds < 10U)
+      {
+        audio_speak_number(0U);
+        audio_silence(60U);
+      }
+      audio_speak_number(seconds);
     }
   }
-  if (seconds_total > 0U)
+  else if (seconds > 0U)
   {
-    speak_minute_words(seconds_total);
+    audio_speak_number(seconds);
   }
-  lpc_sample(LPC_DAC_MID);
+  audio_sample(AUDIO_DAC_MID);
 }
 
 /** brief:  The application entry point.
@@ -493,7 +272,7 @@ int main(void)
     ExecStatus = app_init();
 
     /* Give the board a voice before starting the application scheduler. */
-    lpc_speak_startup();
+    audio_speak_startup();
 
     if (ExecStatus != EXEC_STATUS_ERROR)
     {
@@ -1077,7 +856,7 @@ static void distance_led_task(void *argument)
                    (unsigned long)((elapsed_ms / 100U) % 10U));
             red_led_off();
             app_splitspeak_post_split(elapsed_ms);
-            lpc_speak_lap_time(elapsed_ms);
+            audio_speak_lap_time(elapsed_ms);
           }
         }
         else
@@ -1123,7 +902,7 @@ static void network_led_task(void *argument)
       led_on(MX_STATUS_LED);
       if (was_connected == 0U)
       {
-        lpc_speak_connected();
+        audio_speak_connected();
       }
     }
     else
