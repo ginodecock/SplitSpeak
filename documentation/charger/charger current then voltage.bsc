@@ -1,0 +1,822 @@
+{
+  "bsc": 1,
+  "import": {
+    "format": "multisim",
+    "gridMm": 1.27,
+    "source": "charger current then voltage.ms14",
+    "summary": "charger current then voltage.ms14: 25 components, 25 matched (100%), 0 as boxes, 0 skipped. 25 parts, 18 nets, 1 sheet(s), 0 warnings, 0 errors."
+  },
+  "labels": [],
+  "name": "charger current then voltage",
+  "parts": [
+    {
+      "id": "LED3",
+      "p": {
+        "af": 1,
+        "bv": 61,
+        "cjo": 3.238e-11,
+        "color": "green",
+        "eg": 1.11,
+        "fc": 0.5,
+        "ibv": 0.000006,
+        "is": 2.56e-14,
+        "kf": 0,
+        "m": 0.3388,
+        "model": "LED_mod",
+        "n": 3.007,
+        "rs": 0.008513,
+        "vj": 0.325,
+        "xti": 3
+      },
+      "pins": [
+        [119, 68],
+        [119, 72]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "anode": "1",
+          "cathode": "2"
+        },
+        "ref": "LED3",
+        "rule": "Multisim LED_green with its diode model",
+        "symbol": "Multisim LED_green",
+        "value": "LED_green"
+      },
+      "type": "led"
+    },
+    {
+      "id": "R21",
+      "p": {
+        "r": 7000
+      },
+      "pins": [
+        [111, 63],
+        [111, 67]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R21",
+        "rule": "Multisim variable resistor at its saved setting 70 % of 10k",
+        "symbol": "Multisim VARIABLE_RESISTOR_VIRTUAL",
+        "value": "7k"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R22",
+      "p": {
+        "r": 5500
+      },
+      "pins": [
+        [88, 66],
+        [88, 70]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R22",
+        "rule": "Multisim variable resistor at its saved setting 55 % of 10k",
+        "symbol": "Multisim VARIABLE_RESISTOR_VIRTUAL",
+        "value": "5.5k"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R23",
+      "p": {
+        "r": 27.5
+      },
+      "pins": [
+        [94, 73],
+        [94, 77]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R23",
+        "rule": "Multisim variable resistor at its saved setting 55 % of 50",
+        "symbol": "Multisim VARIABLE_RESISTOR_VIRTUAL",
+        "value": "27.5"
+      },
+      "type": "res"
+    },
+    {
+      "id": "D1",
+      "p": {
+        "af": 1,
+        "bv": 40,
+        "cjo": 1.50114e-10,
+        "eg": 1.3,
+        "fc": 0.5,
+        "ibv": 0.001,
+        "is": 0.0000119279,
+        "kf": 0,
+        "m": 0.590203,
+        "model": "D1n5819/ON",
+        "modelText": ".MODEL D1n5819/ON d IS=1.19279e-05 RS=0.0625421 N=1.16517 EG=1.3 XTI=3.22098 BV=40 IBV=0.001 CJO=1.50114e-10 VJ=1.5 M=0.590203 FC=0.5 TT=2.6273e-08 KF=0 AF=1",
+        "n": 1.16517,
+        "rs": 0.0625421,
+        "tt": 2.6273e-8,
+        "vj": 1.5,
+        "xti": 3.22098
+      },
+      "pins": [
+        [94, 45],
+        [94, 49]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "anode": "1",
+          "cathode": "2"
+        },
+        "ref": "D1",
+        "rule": "SPICE D with model D1n5819/ON, from the Multisim template",
+        "symbol": "Multisim 1N5819G",
+        "value": "D1N5819/ON"
+      },
+      "type": "diode",
+      "variant": "zener"
+    },
+    {
+      "id": "Q4",
+      "p": {
+        "bf": 180.7,
+        "br": 4.977,
+        "cjc": 9.728e-12,
+        "cje": 8.063e-12,
+        "eg": 1.11,
+        "fc": 0.5,
+        "ikf": 0.08,
+        "ikr": 0,
+        "is": 1.41e-15,
+        "isc": 0,
+        "ise": 0,
+        "itf": 0.4,
+        "mjc": 0.5776,
+        "mje": 0.3677,
+        "model": "2N3906",
+        "modelText": ".MODEL 2N3906   PNP(Is=1.41f Xti=3 Eg=1.11 Vaf=18.7 Bf=180.7 Ne=1.5 Ise=0 Ikf=80m Xtb=1.5 Br=4.977 Nc=2 Isc=0 Ikr=0 Rc=2.5 Cjc=9.728p Mjc=.5776 Vjc=.75 Fc=.5 Cje=8.063p Mje=.3677 Vje=.75 Tr=33.42n Tf=179.3p Itf=.4 Vtf=4 Xtf=6 Rb=10)",
+        "nc": 2,
+        "ne": 1.5,
+        "rb": 10,
+        "rc": 2.5,
+        "tf": 1.793e-10,
+        "tr": 3.342e-8,
+        "vaf": 18.7,
+        "vjc": 0.75,
+        "vje": 0.75,
+        "vtf": 4,
+        "xtb": 1.5,
+        "xtf": 6,
+        "xti": 3
+      },
+      "pins": [
+        [60, 33],
+        [63, 31],
+        [60, 29]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "b": "2",
+          "c": "1",
+          "e": "3"
+        },
+        "ref": "Q4",
+        "rule": "SPICE Q with model 2N3906, from the Multisim template",
+        "symbol": "Multisim 2N3906",
+        "value": "2N3906"
+      },
+      "type": "pnp"
+    },
+    {
+      "id": "Q5",
+      "p": {
+        "bf": 416.4,
+        "br": 0.7371,
+        "cjc": 3.638e-12,
+        "cje": 4.493e-12,
+        "eg": 1.11,
+        "fc": 0.5,
+        "ikf": 0.06678,
+        "ikr": 0,
+        "is": 6.734e-15,
+        "isc": 0,
+        "ise": 6.734e-15,
+        "itf": 0.4,
+        "mjc": 0.3085,
+        "mje": 0.2593,
+        "model": "2N3904",
+        "modelText": ".MODEL 2N3904   NPN(Is=6.734f Xti=3 Eg=1.11 Vaf=74.03 Bf=416.4 Ne=1.259 Ise=6.734f Ikf=66.78m Xtb=1.5 Br=.7371 Nc=2 Isc=0 Ikr=0 Rc=1 Cjc=3.638p Mjc=.3085 Vjc=.75 Fc=.5 Cje=4.493p Mje=.2593 Vje=.75 Tr=239.5n Tf=301.2p Itf=.4 Vtf=4 Xtf=2 Rb=10)",
+        "nc": 2,
+        "ne": 1.259,
+        "rb": 10,
+        "rc": 1,
+        "tf": 3.012e-10,
+        "tr": 2.395e-7,
+        "vaf": 74.03,
+        "vjc": 0.75,
+        "vje": 0.75,
+        "vtf": 4,
+        "xtb": 1.5,
+        "xtf": 2,
+        "xti": 3
+      },
+      "pins": [
+        [87, 48],
+        [84, 50],
+        [87, 52]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "b": "2",
+          "c": "1",
+          "e": "3"
+        },
+        "ref": "Q5",
+        "rule": "SPICE Q with model 2N3904, from the Multisim template",
+        "symbol": "Multisim 2N3904",
+        "value": "2N3904"
+      },
+      "type": "npn"
+    },
+    {
+      "id": "R10",
+      "p": {
+        "r": 1.2
+      },
+      "pins": [
+        [72, 22],
+        [76, 22]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R10",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R11",
+      "p": {
+        "r": 100000
+      },
+      "pins": [
+        [86, 27],
+        [86, 31]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R11",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R12",
+      "p": {
+        "r": 10000
+      },
+      "pins": [
+        [86, 38],
+        [86, 42]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R12",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R13",
+      "p": {
+        "r": 4700
+      },
+      "pins": [
+        [51, 25],
+        [51, 29]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R13",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R14",
+      "p": {
+        "r": 10000
+      },
+      "pins": [
+        [111, 82],
+        [111, 86]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R14",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R15",
+      "p": {
+        "r": 1800
+      },
+      "pins": [
+        [77, 52],
+        [77, 56]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R15",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R16",
+      "p": {
+        "r": 33000
+      },
+      "pins": [
+        [111, 55],
+        [111, 59]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R16",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R17",
+      "p": {
+        "r": 10000
+      },
+      "pins": [
+        [88, 77],
+        [88, 81]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R17",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R18",
+      "p": {
+        "r": 33000
+      },
+      "pins": [
+        [88, 56],
+        [88, 60]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R18",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R19",
+      "p": {
+        "r": 10000
+      },
+      "pins": [
+        [77, 41],
+        [77, 45]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R19",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R20",
+      "p": {
+        "r": 1000
+      },
+      "pins": [
+        [119, 56],
+        [119, 60]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R20",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R24",
+      "p": {
+        "r": 100
+      },
+      "pins": [
+        [72, 31],
+        [76, 31]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R24",
+        "rule": "SPICE R, from the Multisim template",
+        "symbol": "Multisim RESISTOR_VIRTUAL",
+        "value": "VIRTUAL_RESISTANCE"
+      },
+      "type": "res"
+    },
+    {
+      "id": "U5",
+      "p": {
+        "model": "TL431",
+        "modelText": ".SUBCKT  TL431 1  2  3\nV1  6  7  DC  1.4V\nI1  2  4  1E-3\nR1  1  2  1.2E6\nR2  4  2  2.495E3 RMOD\nR3  5  7  .2\nD1  3  6  DMOD1\nD2  2  3  DMOD1\nD3  2  7  DMOD2\nE1  5  2  POLY(2)  (4,2)  (1,2)  0  710  -710\n.MODEL RMOD R(TC1=1.4E-5 TC2=-1E-6)\n.MODEL DMOD1 D (RS=.3)\n.MODEL DMOD2 D (RS=1E-6)\n.ENDS\n",
+        "pinmap": [
+          0,
+          1,
+          2
+        ],
+        "pinout": "1:l 2:l 3:r",
+        "title": "TL431"
+      },
+      "pins": [
+        [118, 81],
+        [120, 81],
+        [119, 75]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "1": "1",
+          "2": "2",
+          "3": "3"
+        },
+        "ref": "U5",
+        "rule": "SPICE X: subcircuit TL431 from the netlist, from the Multisim template",
+        "symbol": "Multisim TL431ACD",
+        "value": "TL431"
+      },
+      "type": "subckt"
+    },
+    {
+      "id": "U6",
+      "p": {
+        "model": "TL431",
+        "modelText": ".SUBCKT  TL431 1  2  3\nV1  6  7  DC  1.4V\nI1  2  4  1E-3\nR1  1  2  1.2E6\nR2  4  2  2.495E3 RMOD\nR3  5  7  .2\nD1  3  6  DMOD1\nD2  2  3  DMOD1\nD3  2  7  DMOD2\nE1  5  2  POLY(2)  (4,2)  (1,2)  0  710  -710\n.MODEL RMOD R(TC1=1.4E-5 TC2=-1E-6)\n.MODEL DMOD1 D (RS=.3)\n.MODEL DMOD2 D (RS=1E-6)\n.ENDS\n",
+        "pinmap": [
+          0,
+          1,
+          2
+        ],
+        "pinout": "1:l 2:l 3:r",
+        "title": "TL431"
+      },
+      "pins": [
+        [71, 74],
+        [69, 74],
+        [70, 68]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "1": "1",
+          "2": "2",
+          "3": "3"
+        },
+        "ref": "U6",
+        "rule": "SPICE X: subcircuit TL431 from the netlist, from the Multisim template",
+        "symbol": "Multisim TL431ACD",
+        "value": "TL431"
+      },
+      "type": "subckt"
+    },
+    {
+      "id": "V1",
+      "p": {
+        "ac_mag": 0,
+        "ac_phase": 0,
+        "v": 25
+      },
+      "pins": [
+        [15, 55],
+        [15, 59]
+      ],
+      "src": {
+        "confidence": 1,
+        "pins": {
+          "+": "1",
+          "−": "2"
+        },
+        "ref": "V1",
+        "rule": "SPICE voltage source, from the Multisim template",
+        "symbol": "Multisim DC_POWER",
+        "value": "VDCP"
+      },
+      "type": "vdc"
+    },
+    {
+      "id": "#GND2",
+      "p": {},
+      "pins": [
+        [86, 54]
+      ],
+      "src": {
+        "net": "0",
+        "ref": "#GND2",
+        "symbol": "ground"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#GND3",
+      "p": {},
+      "pins": [
+        [77, 57]
+      ],
+      "src": {
+        "net": "0",
+        "ref": "#GND3",
+        "symbol": "ground"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#GND4",
+      "p": {},
+      "pins": [
+        [15, 60]
+      ],
+      "src": {
+        "net": "0",
+        "ref": "#GND4",
+        "symbol": "ground"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#GND5",
+      "p": {},
+      "pins": [
+        [94, 78]
+      ],
+      "src": {
+        "net": "0",
+        "ref": "#GND5",
+        "symbol": "ground"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#GND6",
+      "p": {},
+      "pins": [
+        [69, 79]
+      ],
+      "src": {
+        "net": "0",
+        "ref": "#GND6",
+        "symbol": "ground"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#GND7",
+      "p": {},
+      "pins": [
+        [88, 82]
+      ],
+      "src": {
+        "net": "0",
+        "ref": "#GND7",
+        "symbol": "ground"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#GND8",
+      "p": {},
+      "pins": [
+        [120, 82]
+      ],
+      "src": {
+        "net": "0",
+        "ref": "#GND8",
+        "symbol": "ground"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#GND9",
+      "p": {},
+      "pins": [
+        [111, 87]
+      ],
+      "src": {
+        "net": "0",
+        "ref": "#GND9",
+        "symbol": "ground"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "M1",
+      "type": "pmos",
+      "pins": [
+        [105, 38],
+        [102, 36],
+        [105, 34]
+      ],
+      "p": {
+        "vto": -2,
+        "kp": 0.1,
+        "cgs": 5e-11,
+        "cgd": 1e-11
+      },
+      "variant": "enh"
+    }
+  ],
+  "probes": [],
+  "wires": [
+    [87, 52, 87, 53],
+    [87, 53, 86, 53],
+    [86, 53, 86, 54],
+    [77, 56, 77, 57],
+    [15, 59, 15, 60],
+    [94, 77, 94, 78],
+    [88, 81, 88, 82],
+    [120, 81, 120, 82],
+    [111, 86, 111, 87],
+    [119, 75, 119, 72],
+    [111, 63, 111, 59],
+    [88, 66, 88, 60],
+    [95, 45, 94, 45],
+    [87, 48, 87, 42],
+    [87, 42, 86, 42],
+    [119, 68, 119, 60],
+    [72, 31, 63, 31],
+    [77, 52, 77, 50],
+    [77, 50, 77, 45],
+    [84, 50, 77, 50],
+    [111, 82, 111, 67],
+    [118, 81, 118, 82],
+    [118, 82, 111, 82],
+    [88, 77, 88, 76],
+    [88, 76, 73, 76],
+    [73, 76, 73, 78],
+    [88, 70, 88, 76],
+    [76, 31, 77, 31],
+    [77, 31, 77, 26],
+    [77, 26, 77, 22],
+    [77, 22, 76, 22],
+    [86, 27, 86, 26],
+    [86, 26, 77, 26],
+    [94, 27, 92, 27],
+    [92, 27, 86, 27],
+    [51, 25, 51, 24],
+    [60, 29, 60, 25],
+    [60, 25, 51, 25],
+    [72, 22, 60, 22],
+    [60, 22, 60, 25],
+    [86, 31, 86, 34],
+    [86, 34, 60, 34],
+    [60, 34, 60, 33],
+    [86, 38, 86, 34],
+    [93, 41, 88, 41],
+    [88, 41, 88, 38],
+    [88, 38, 86, 38],
+    [15, 23, 15, 55],
+    [94, 49, 94, 54],
+    [94, 54, 94, 56],
+    [94, 56, 88, 56],
+    [94, 73, 94, 56],
+    [111, 55, 111, 54],
+    [111, 54, 94, 54],
+    [119, 56, 119, 55],
+    [119, 55, 111, 55],
+    [77, 41, 77, 35],
+    [77, 35, 70, 35],
+    [70, 35, 51, 35],
+    [51, 35, 51, 29],
+    [51, 24, 46, 24],
+    [15, 23, 46, 23],
+    [46, 23, 46, 24],
+    [95, 45, 95, 40],
+    [93, 41, 93, 38],
+    [104, 31, 92, 31],
+    [92, 31, 91, 31],
+    [106, 33, 104, 33],
+    [104, 33, 104, 31],
+    [92, 27, 92, 31],
+    [105, 34, 105, 31],
+    [105, 31, 104, 31],
+    [102, 36, 102, 38],
+    [93, 38, 102, 38],
+    [95, 40, 105, 40],
+    [105, 40, 105, 38],
+    [69, 79, 69, 74],
+    [73, 78, 71, 78],
+    [71, 78, 71, 74],
+    [70, 35, 70, 68]
+  ],
+  "sim": {
+    "analysis": "tran",
+    "simulate": {
+      "stop": 20,
+      "start": 0,
+      "method": "gear",
+      "uic": false,
+      "maxStep": 0.000004
+    }
+  }
+}
