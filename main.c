@@ -76,6 +76,9 @@ static void i2c_scan(void);
 #define VL53L1_I2C_SDA_PIN             HAL_GPIO_PIN_7   /* PB7 */
 #define VL53L1_INTERMEASUREMENT_MS     20U              /* must be >= timing budget (20 ms) */
 #define VL53L1_RANGE_STATUS_VALID      9U               /* raw RESULT__RANGE_STATUS for a valid range */
+#define VL53L1_RANGE_CONFIG_MIN_COUNT_RATE 0x0066U
+#define VL53L1_RESULT_AMBIENT_RATE     0x0090U
+#define VL53L1_RESULT_SIGNAL_RATE      0x0098U
 
 /* Fast-run preset: short distance mode + minimum 20 ms timing budget.
  * Register sequence copied from ST's ULD (SetDistanceMode / SetTimingBudgetInMs). */
@@ -106,6 +109,10 @@ static void i2c_scan(void);
 #define RUN_LED_BLINK_MS               500U
 #define RUN_BUTTON_POLL_MS             20U
 #define RUN_PASS_THRESHOLD_MM          400U     /* runner crosses at <= 40 cm */
+#define RUN_PASS_CLEAR_SAMPLES         2U
+#define RUN_PASS_CANDIDATE_SAMPLES     2U
+#define RUN_PASS_MAX_DISTANCE_DELTA_MM 200U
+#define RUN_PASS_MIN_NET_SIGNAL_RAW    0x0040U /* 0.5 MCPS in 7.9 format */
 
 static volatile bool run_active = false;
 
@@ -664,6 +671,11 @@ static bool vl53l1_init(void)
    * long-mode preset no longer apply). */
   vl53l1_init_stage = "short distance mode";
   if (vl53l1_set_short_distance_mode() != HAL_OK) return false;
+  /* Lower the default 1 MCPS return threshold to 0.5 MCPS so weak leg returns
+   * remain measurable; the pass filter separately rejects ambient-dominated
+   * measurements. The register uses 9.7 format (128 counts per MCPS). */
+  vl53l1_init_stage = "minimum signal threshold";
+  if (vl53l1_write16(VL53L1_RANGE_CONFIG_MIN_COUNT_RATE, 0x0040U) != HAL_OK) return false;
   vl53l1_init_stage = "timing budget";
   if (vl53l1_set_timing_budget_us(VL53L1_TIMING_BUDGET_US) != HAL_OK) return false;
 
@@ -757,6 +769,11 @@ static void distance_led_task(void *argument)
 {
   uint8_t range_status;
   uint16_t distance_mm;
+  uint16_t signal_rate;
+  uint16_t ambient_rate;
+  uint16_t previous_candidate_distance = 0U;
+  uint8_t candidate_samples = 0U;
+  uint8_t clear_samples = 0U;
   bool ready;
   hal_status_t status;
   TickType_t last_heartbeat = 0U;
@@ -781,6 +798,8 @@ static void distance_led_task(void *argument)
         (void)vl53l1_write8(0x0086U, 0x01U);
       }
       pass_armed = false;
+      candidate_samples = 0U;
+      clear_samples = 0U;
       countdown_done = false;
       sensor_ready = false;
       vTaskDelay(pdMS_TO_TICKS(RUN_BUTTON_POLL_MS));
@@ -808,6 +827,8 @@ static void distance_led_task(void *argument)
       /* Timer runs from the end of the countdown; each pass resets it. */
       last_pass_tick = xTaskGetTickCount();
       pass_armed = false;
+      candidate_samples = 0U;
+      clear_samples = 0U;
     }
     /* Data-ready is polled over I2C so it does not depend on the GPIO1 wiring
      * or polarity. */
@@ -821,15 +842,27 @@ static void distance_led_task(void *argument)
         /* RESULT__FINAL_CROSSTALK_CORRECTED_RANGE_MM_SD0 is already in mm. */
         status = vl53l1_read16(0x0096U, &distance_mm);
       }
+      if (status == HAL_OK && (range_status & 0x1FU) == VL53L1_RANGE_STATUS_VALID)
+      {
+        status = vl53l1_read16(VL53L1_RESULT_SIGNAL_RATE, &signal_rate);
+      }
+      if (status == HAL_OK && (range_status & 0x1FU) == VL53L1_RANGE_STATUS_VALID)
+      {
+        status = vl53l1_read16(VL53L1_RESULT_AMBIENT_RATE, &ambient_rate);
+      }
       if (status == HAL_OK)
       {
         range_status &= 0x1FU;
         if (range_status == VL53L1_RANGE_STATUS_VALID)
         {
-         // PRINTF("[VL53L1] distance: %u mm\r\n", distance_mm);
-          /* Single gate threshold: the red LED shows gate occupancy and the
-           * same edge scores a split. */
-          if (distance_mm < RUN_PASS_THRESHOLD_MM)
+          const uint16_t net_signal =
+            (signal_rate > ambient_rate) ? (uint16_t)(signal_rate - ambient_rate) : 0U;
+          const bool usable_signal = net_signal >= RUN_PASS_MIN_NET_SIGNAL_RAW;
+          const bool strong_signal =
+            usable_signal &&
+            (uint32_t)signal_rate >= ((uint32_t)ambient_rate * 2U);
+
+          if (distance_mm < RUN_PASS_THRESHOLD_MM && usable_signal)
           {
             red_led_on();
           }
@@ -838,30 +871,67 @@ static void distance_led_task(void *argument)
             red_led_off();
           }
 
-          /* Pass detection: trigger on the edge into the gate zone so a
-           * runner lingering inside it only scores once. */
           if (distance_mm >= RUN_PASS_THRESHOLD_MM)
           {
-            pass_armed = true;
+            candidate_samples = 0U;
+            if (clear_samples < RUN_PASS_CLEAR_SAMPLES)
+            {
+              ++clear_samples;
+            }
+            if (clear_samples >= RUN_PASS_CLEAR_SAMPLES)
+            {
+              pass_armed = true;
+            }
           }
-          else if (pass_armed)
+          else
           {
-            const TickType_t now = xTaskGetTickCount();
-            const uint32_t elapsed_ms =
-              (uint32_t)((now - last_pass_tick) * portTICK_PERIOD_MS);
-            last_pass_tick = now;
-            pass_armed = false;
-            PRINTF("[RUN] split %lu.%lu s\r\n",
-                   (unsigned long)(elapsed_ms / 1000U),
-                   (unsigned long)((elapsed_ms / 100U) % 10U));
-            red_led_off();
-            app_splitspeak_post_split(elapsed_ms);
-            audio_speak_lap_time(elapsed_ms);
+            clear_samples = 0U;
+            if (!usable_signal)
+            {
+              candidate_samples = 0U;
+            }
+            else if (pass_armed)
+            {
+              uint16_t distance_delta =
+                (distance_mm > previous_candidate_distance) ?
+                (uint16_t)(distance_mm - previous_candidate_distance) :
+                (uint16_t)(previous_candidate_distance - distance_mm);
+
+              if (candidate_samples == 0U ||
+                  distance_delta > RUN_PASS_MAX_DISTANCE_DELTA_MM)
+              {
+                candidate_samples = 1U;
+              }
+              else if (candidate_samples < RUN_PASS_CANDIDATE_SAMPLES)
+              {
+                ++candidate_samples;
+              }
+              previous_candidate_distance = distance_mm;
+
+              /* Strong returns score immediately for fast passes; weaker
+               * returns need two nearby, ambient-separated samples. */
+              if (strong_signal || candidate_samples >= RUN_PASS_CANDIDATE_SAMPLES)
+              {
+                const TickType_t now = xTaskGetTickCount();
+                const uint32_t elapsed_ms =
+                  (uint32_t)((now - last_pass_tick) * portTICK_PERIOD_MS);
+                last_pass_tick = now;
+                pass_armed = false;
+                candidate_samples = 0U;
+                PRINTF("[RUN] split %lu.%lu s\r\n",
+                       (unsigned long)(elapsed_ms / 1000U),
+                       (unsigned long)((elapsed_ms / 100U) % 10U));
+                red_led_off();
+                app_splitspeak_post_split(elapsed_ms);
+                audio_speak_lap_time(elapsed_ms);
+              }
+            }
           }
         }
         else
         {
-          /* No target / signal too weak: don't act on the reading. */
+          candidate_samples = 0U;
+          clear_samples = 0U;
           red_led_off();
         }
       }

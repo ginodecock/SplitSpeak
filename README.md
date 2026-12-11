@@ -29,13 +29,16 @@ every split with a built-in robotic voice, and uploads the split to
 1. **Watch the line.** The VL53L1X sensor free-ranges continuously in short 
    distance mode with a 20 ms timing budget (a new distance sample roughly 
    every 20 ms). Nothing is timed while no runner is present.
-2. **Arm on approach.** While the distance stays above the 40 cm threshold 
-   (`RUN_PASS_THRESHOLD_MM`, `main.c`), the gate is armed but no split is 
-   scored. The red LED (PG1) is off.
-3. **Detect the pass.** When a runner crosses into the 40 cm zone, the red LED 
-   lights to show gate occupancy. The split is scored on the *edge* into the 
-   zone, so a runner lingering inside the gate (or stepping through slowly) is 
-   scored only once.
+2. **Arm on approach.** Two consecutive valid readings above the 40 cm
+   threshold (`RUN_PASS_THRESHOLD_MM`, `main.c`) arm the gate. Invalid readings
+   do not count as clear samples.
+3. **Detect the pass.** An ambient-separated return that meets the minimum net
+   signal threshold scores immediately when the runner enters the 40 cm zone.
+   Weaker returns must be present in two consecutive, distance-consistent
+   readings and stand out from the measured ambient rate. This keeps fast
+   passes detectable while rejecting ambient-dominated readings. After scoring,
+   the gate stays disarmed until two valid readings show that it has cleared
+   beyond 40 cm, so a runner lingering in the gate scores only once.
 4. **Time the interval.** The split is the elapsed time since the previous 
    pass (or since the 3-2-1 countdown at the start of the run), measured with 
    the FreeRTOS tick counter.

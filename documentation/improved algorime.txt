@@ -1,0 +1,6 @@
+Implemented the VL53L1X detection changes in main.c and updated the algorithm description in README.md.
+
+Reads signal and ambient rates; ambient-dominated close readings are ignored.
+Strong returns can trigger on one sample. Weaker returns need two consecutive readings within 200 mm of each other.
+Lowers the sensor’s minimum return threshold from 1.0 to 0.5 MCPS to help detect weak leg returns.
+Requires two valid clear readings before arming or rearming.
