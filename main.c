@@ -30,6 +30,28 @@
 #include "stm32c5xx_ll_gpio.h"
 #include <stdbool.h>
 /* Private typedef -----------------------------------------------------------*/
+typedef struct
+{
+  uint8_t range_status;
+  uint16_t distance_mm;
+  uint16_t signal_rate;
+  uint16_t ambient_rate;
+} vl53l1_measurement_t;
+
+typedef struct
+{
+  uint32_t sample_count;
+  uint32_t valid_count;
+  uint32_t profile_count;
+  uint32_t distance_count;
+  uint32_t signal_sum;
+  uint32_t ambient_sum;
+  uint32_t distance_sum;
+  int32_t net_signal_sum;
+  int32_t net_signal_min;
+  int32_t net_signal_max;
+} vl53l1_calibration_t;
+
 /* Private define ------------------------------------------------------------*/
 /* Private macro -------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
@@ -51,6 +73,12 @@ static hal_status_t vl53l1_read16(uint16_t reg, uint16_t *value);
 static hal_status_t vl53l1_write8(uint16_t reg, uint8_t value);
 static hal_status_t vl53l1_read8(uint16_t reg, uint8_t *value);
 static hal_status_t vl53l1_data_ready(bool *ready);
+static hal_status_t vl53l1_read_measurement(vl53l1_measurement_t *measurement);
+static bool vl53l1_collect_calibration(uint32_t duration_ms,
+                                       bool require_near_range,
+                                       vl53l1_calibration_t *calibration);
+static void vl53l1_print_calibration(const char *name,
+                                     const vl53l1_calibration_t *calibration);
 static void i2c_bus_recover(void);
 static bool vl53l1_init(void);
 static hal_status_t vl53l1_set_short_distance_mode(void);
@@ -100,21 +128,28 @@ static void i2c_scan(void);
 #define RED_LED_PORT                   HAL_GPIOG
 #define RED_LED_PIN                    HAL_GPIO_PIN_1
 
-/* Run control: PE13 button (high pulse on press) starts/stops the run,
- * PC0 LED blinks while the run is active. */
+/* Run control: PE13 button (high pulse on press); PC0 blinks during a run. */
 #define RUN_BUTTON_PORT                HAL_GPIOE
 #define RUN_BUTTON_PIN                 HAL_GPIO_PIN_13
 #define RUN_LED_PORT                   HAL_GPIOC
 #define RUN_LED_PIN                    HAL_GPIO_PIN_0
 #define RUN_LED_BLINK_MS               500U
 #define RUN_BUTTON_POLL_MS             20U
+#define RUN_BUTTON_DOUBLE_PRESS_MS     500U
 #define RUN_PASS_THRESHOLD_MM          400U     /* runner crosses at <= 40 cm */
-#define RUN_PASS_CLEAR_SAMPLES         2U
+#define RUN_PASS_CLEAR_SAMPLES         5U       /* 100 ms without a usable near return */
 #define RUN_PASS_CANDIDATE_SAMPLES     2U
 #define RUN_PASS_MAX_DISTANCE_DELTA_MM 200U
-#define RUN_PASS_MIN_NET_SIGNAL_RAW    0x0040U /* 0.5 MCPS in 7.9 format */
+#define RUN_PASS_MIN_SIGNAL_RATE_RAW   0x0040U /* 0.5 MCPS in 7.9 format */
+#define VL53L1_AMBIENT_CALIBRATION_MS  2000U
+#define VL53L1_PASS_CALIBRATION_MS     1000U
+#define VL53L1_CALIBRATION_MIN_SAMPLES 10U
+#define VL53L1_CALIBRATION_MIN_DELTA   0x0040
 
 static volatile bool run_active = false;
+static volatile bool vl53l1_calibrated = false;
+static volatile bool ambient_calibration_requested = false;
+static volatile bool ambient_calibration_in_progress = false;
 
 static hal_i2c_handle_t vl53l1_i2c;
 static const char *vl53l1_init_stage = "not started";
@@ -706,8 +741,165 @@ static void vl53l1_deinit(void)
   HAL_GPIO_WritePin(VL53L1_XSHUT_PORT, VL53L1_XSHUT_PIN, HAL_GPIO_PIN_RESET);
 }
 
-/* Watches PE13 for a rising edge: first press starts the run (PC0 blinks),
- * next press ends it (PC0 off). */
+static hal_status_t vl53l1_read_measurement(vl53l1_measurement_t *measurement)
+{
+  hal_status_t status;
+
+  status = vl53l1_read8(0x0089U, &measurement->range_status);
+  if (status == HAL_OK)
+  {
+    status = vl53l1_read16(0x0096U, &measurement->distance_mm);
+  }
+  if (status == HAL_OK)
+  {
+    status = vl53l1_read16(VL53L1_RESULT_SIGNAL_RATE, &measurement->signal_rate);
+  }
+  if (status == HAL_OK)
+  {
+    status = vl53l1_read16(VL53L1_RESULT_AMBIENT_RATE, &measurement->ambient_rate);
+  }
+
+  {
+    const hal_status_t interrupt_status = vl53l1_write8(0x0086U, 0x01U);
+    if (status == HAL_OK && interrupt_status != HAL_OK)
+    {
+      status = interrupt_status;
+    }
+  }
+
+  if (status == HAL_OK)
+  {
+    measurement->range_status &= 0x1FU;
+  }
+  return status;
+}
+
+static bool vl53l1_collect_calibration(uint32_t duration_ms,
+                                       bool require_near_range,
+                                       vl53l1_calibration_t *calibration)
+{
+  const TickType_t start_tick = xTaskGetTickCount();
+  const TickType_t duration_ticks = pdMS_TO_TICKS(duration_ms);
+  bool first_profile_sample = true;
+
+  calibration->sample_count = 0U;
+  calibration->valid_count = 0U;
+  calibration->profile_count = 0U;
+  calibration->distance_count = 0U;
+  calibration->signal_sum = 0U;
+  calibration->ambient_sum = 0U;
+  calibration->distance_sum = 0U;
+  calibration->net_signal_sum = 0;
+  calibration->net_signal_min = 0;
+  calibration->net_signal_max = 0;
+
+  while ((xTaskGetTickCount() - start_tick) < duration_ticks)
+  {
+    bool ready = false;
+    hal_status_t status = vl53l1_data_ready(&ready);
+
+    if (status != HAL_OK)
+    {
+      PRINTF("[VL53L1] calibration data-ready error status=%d error=0x%08lX\r\n",
+             (int)status, (unsigned long)vl53l1_i2c.last_error_codes);
+      return false;
+    }
+
+    if (ready)
+    {
+      vl53l1_measurement_t measurement;
+      status = vl53l1_read_measurement(&measurement);
+      if (status != HAL_OK)
+      {
+        PRINTF("[VL53L1] calibration read error status=%d error=0x%08lX\r\n",
+               (int)status, (unsigned long)vl53l1_i2c.last_error_codes);
+        return false;
+      }
+
+      ++calibration->sample_count;
+      if (measurement.range_status == VL53L1_RANGE_STATUS_VALID)
+      {
+        ++calibration->valid_count;
+        if (!require_near_range ||
+            measurement.distance_mm < RUN_PASS_THRESHOLD_MM)
+        {
+          calibration->distance_sum += measurement.distance_mm;
+          ++calibration->distance_count;
+        }
+      }
+
+      if (!require_near_range ||
+          (measurement.range_status == VL53L1_RANGE_STATUS_VALID &&
+           measurement.distance_mm < RUN_PASS_THRESHOLD_MM))
+      {
+        const int32_t net_signal =
+          (int32_t)measurement.signal_rate - (int32_t)measurement.ambient_rate;
+
+        ++calibration->profile_count;
+        calibration->signal_sum += measurement.signal_rate;
+        calibration->ambient_sum += measurement.ambient_rate;
+        calibration->net_signal_sum += net_signal;
+        if (first_profile_sample)
+        {
+          calibration->net_signal_min = net_signal;
+          calibration->net_signal_max = net_signal;
+          first_profile_sample = false;
+        }
+        else
+        {
+          if (net_signal < calibration->net_signal_min)
+          {
+            calibration->net_signal_min = net_signal;
+          }
+          if (net_signal > calibration->net_signal_max)
+          {
+            calibration->net_signal_max = net_signal;
+          }
+        }
+      }
+    }
+
+    vTaskDelay(pdMS_TO_TICKS(5U));
+  }
+
+  if (calibration->profile_count < VL53L1_CALIBRATION_MIN_SAMPLES)
+  {
+    PRINTF("[VL53L1] calibration insufficient: samples=%lu profile=%lu\r\n",
+           (unsigned long)calibration->sample_count,
+           (unsigned long)calibration->profile_count);
+    return false;
+  }
+  return true;
+}
+
+static void vl53l1_print_calibration(const char *name,
+                                     const vl53l1_calibration_t *calibration)
+{
+  const uint32_t signal_average =
+    calibration->signal_sum / calibration->profile_count;
+  const uint32_t ambient_average =
+    calibration->ambient_sum / calibration->profile_count;
+  const int32_t net_signal_average =
+    calibration->net_signal_sum / (int32_t)calibration->profile_count;
+  const uint32_t distance_average = calibration->distance_count > 0U ?
+    calibration->distance_sum / calibration->distance_count : 0U;
+
+  PRINTF("[VL53L1] %s calibration: samples=%lu valid=%lu profile=%lu "
+         "distance_avg=%lu mm signal_avg=%lu ambient_avg=%lu "
+         "net_avg=%ld net_min=%ld net_max=%ld\r\n",
+         name,
+         (unsigned long)calibration->sample_count,
+         (unsigned long)calibration->valid_count,
+         (unsigned long)calibration->profile_count,
+         (unsigned long)distance_average,
+         (unsigned long)signal_average,
+         (unsigned long)ambient_average,
+         (long)net_signal_average,
+         (long)calibration->net_signal_min,
+         (long)calibration->net_signal_max);
+}
+
+/* PE13 single press starts/stops a run; a double press calibrates ambient. */
 static void run_button_task(void *argument)
 {
   hal_gpio_config_t button = {
@@ -722,6 +914,9 @@ static void run_button_task(void *argument)
   };
   hal_gpio_pin_state_t previous = HAL_GPIO_PIN_RESET;
   TickType_t last_toggle = 0U;
+  TickType_t click_tick = 0U;
+  bool click_pending = false;
+  bool pending_click_stopped_run = false;
   (void)argument;
 
   HAL_RCC_GPIOE_EnableClock();
@@ -736,27 +931,74 @@ static void run_button_task(void *argument)
 
   for (;;)
   {
+    const TickType_t now = xTaskGetTickCount();
+    if (click_pending &&
+        (now - click_tick) >= pdMS_TO_TICKS(RUN_BUTTON_DOUBLE_PRESS_MS))
+    {
+      click_pending = false;
+      if (!pending_click_stopped_run)
+      {
+        if (!vl53l1_calibrated)
+        {
+          PRINTF("[RUN] start ignored: empty-gate sensor calibration is not ready\r\n");
+        }
+        else if (ambient_calibration_requested || ambient_calibration_in_progress)
+        {
+          PRINTF("[RUN] start ignored: ambient calibration is in progress\r\n");
+        }
+        else
+        {
+          run_active = true;
+          last_toggle = now - pdMS_TO_TICKS(RUN_LED_BLINK_MS);
+          PRINTF("[RUN] started\r\n");
+        }
+      }
+    }
+
     const hal_gpio_pin_state_t current =
       HAL_GPIO_ReadPin(RUN_BUTTON_PORT, RUN_BUTTON_PIN);
 
     if (current == HAL_GPIO_PIN_SET && previous == HAL_GPIO_PIN_RESET)
     {
-      run_active = !run_active;
-      if (run_active)
+      if (click_pending)
       {
-        last_toggle = xTaskGetTickCount() - pdMS_TO_TICKS(RUN_LED_BLINK_MS);
-        PRINTF("[RUN] started\r\n");
+        click_pending = false;
+        if (ambient_calibration_requested || ambient_calibration_in_progress)
+        {
+          PRINTF("[RUN] ambient calibration ignored: calibration is already active\r\n");
+        }
+        else
+        {
+          ambient_calibration_requested = true;
+          PRINTF("[RUN] ambient calibration requested\r\n");
+        }
       }
       else
       {
-        HAL_GPIO_WritePin(RUN_LED_PORT, RUN_LED_PIN, HAL_GPIO_PIN_RESET);
-        PRINTF("[RUN] stopped\r\n");
+        if (run_active)
+        {
+          run_active = false;
+          HAL_GPIO_WritePin(RUN_LED_PORT, RUN_LED_PIN, HAL_GPIO_PIN_RESET);
+          PRINTF("[RUN] stopped\r\n");
+          pending_click_stopped_run = true;
+        }
+        else
+        {
+          pending_click_stopped_run = false;
+        }
+        click_pending = true;
+        click_tick = now;
+        PRINTF("[RUN] press again within %u ms to calibrate ambient\r\n",
+               (unsigned int)RUN_BUTTON_DOUBLE_PRESS_MS);
       }
     }
     previous = current;
 
-    if (run_active &&
-        (xTaskGetTickCount() - last_toggle) >= pdMS_TO_TICKS(RUN_LED_BLINK_MS))
+    if (!run_active)
+    {
+      HAL_GPIO_WritePin(RUN_LED_PORT, RUN_LED_PIN, HAL_GPIO_PIN_RESET);
+    }
+    else if ((xTaskGetTickCount() - last_toggle) >= pdMS_TO_TICKS(RUN_LED_BLINK_MS))
     {
       HAL_GPIO_TogglePin(RUN_LED_PORT, RUN_LED_PIN);
       last_toggle = xTaskGetTickCount();
@@ -767,10 +1009,9 @@ static void run_button_task(void *argument)
 
 static void distance_led_task(void *argument)
 {
-  uint8_t range_status;
-  uint16_t distance_mm;
-  uint16_t signal_rate;
-  uint16_t ambient_rate;
+  vl53l1_measurement_t measurement;
+  vl53l1_calibration_t ambient_calibration;
+  vl53l1_calibration_t pass_calibration;
   uint16_t previous_candidate_distance = 0U;
   uint8_t candidate_samples = 0U;
   uint8_t clear_samples = 0U;
@@ -780,10 +1021,38 @@ static void distance_led_task(void *argument)
   TickType_t last_pass_tick = 0U;
   bool pass_armed = false;
   bool countdown_done = false;
-  bool sensor_ready = false;
+  int32_t ambient_net_average;
+  int32_t pass_net_average;
+  int32_t pass_net_threshold;
+  bool pass_signal_increases;
   (void)argument;
 
   red_led_off();
+
+  if (!vl53l1_init())
+  {
+    /* PA5 is the generated green status LED; red is reserved for distance. */
+    led_on(MX_STATUS_LED);
+    PRINTF("[VL53L1] initialization failed at %s (I2C error 0x%08lX)\r\n",
+           vl53l1_init_stage, (unsigned long)vl53l1_i2c.last_error_codes);
+    vl53l1_deinit();
+    vTaskDelete(NULL);
+  }
+  PRINTF("[VL53L1] ranging started\r\n");
+  PRINTF("[VL53L1] calibrating empty gate for %u ms\r\n",
+         (unsigned int)VL53L1_AMBIENT_CALIBRATION_MS);
+  ambient_calibration_in_progress = true;
+  if (!vl53l1_collect_calibration(VL53L1_AMBIENT_CALIBRATION_MS, false,
+                                  &ambient_calibration))
+  {
+    ambient_calibration_in_progress = false;
+    PRINTF("[VL53L1] empty-gate calibration failed; run start is disabled\r\n");
+    vl53l1_deinit();
+    vTaskDelete(NULL);
+  }
+  vl53l1_print_calibration("ambient", &ambient_calibration);
+  ambient_calibration_in_progress = false;
+  vl53l1_calibrated = true;
 
   for (;;)
   {
@@ -793,7 +1062,27 @@ static void distance_led_task(void *argument)
     {
       bool pending = false;
       red_led_off();
-      if (sensor_ready && vl53l1_data_ready(&pending) == HAL_OK && pending)
+      if (ambient_calibration_requested)
+      {
+        vl53l1_calibration_t updated_ambient_calibration;
+        ambient_calibration_requested = false;
+        ambient_calibration_in_progress = true;
+        PRINTF("[VL53L1] recalibrating empty gate for %u ms; keep gate clear\r\n",
+               (unsigned int)VL53L1_AMBIENT_CALIBRATION_MS);
+        if (vl53l1_collect_calibration(VL53L1_AMBIENT_CALIBRATION_MS, false,
+                                       &updated_ambient_calibration))
+        {
+          ambient_calibration = updated_ambient_calibration;
+          vl53l1_print_calibration("ambient", &ambient_calibration);
+          PRINTF("[VL53L1] ambient calibration updated\r\n");
+        }
+        else
+        {
+          PRINTF("[VL53L1] ambient recalibration failed; previous profile retained\r\n");
+        }
+        ambient_calibration_in_progress = false;
+      }
+      if (vl53l1_data_ready(&pending) == HAL_OK && pending)
       {
         (void)vl53l1_write8(0x0086U, 0x01U);
       }
@@ -801,34 +1090,66 @@ static void distance_led_task(void *argument)
       candidate_samples = 0U;
       clear_samples = 0U;
       countdown_done = false;
-      sensor_ready = false;
       vTaskDelay(pdMS_TO_TICKS(RUN_BUTTON_POLL_MS));
       continue;
     }
-    /* Each run re-initializes the sensor (XSHUT reset, fresh ranging config). */
-    if (!sensor_ready)
-    {
-      sensor_ready = true;
-      if (!vl53l1_init())
-      {
-        /* PA5 is the generated green status LED; red is reserved for distance. */
-        led_on(MX_STATUS_LED);
-        PRINTF("[VL53L1] initialization failed at %s (I2C error 0x%08lX)\r\n",
-               vl53l1_init_stage, (unsigned long)vl53l1_i2c.last_error_codes);
-        vl53l1_deinit();
-        vTaskDelete(NULL);
-      }
-      PRINTF("[VL53L1] ranging started\r\n");
-    }
     if (!countdown_done)
     {
-      countdown_done = true;
+      PRINTF("[VL53L1] stand at the crossing distance for pass calibration\r\n");
+      PRINTF("[VL53L1] calibrating runner profile for %u ms\r\n",
+             (unsigned int)VL53L1_PASS_CALIBRATION_MS);
+      if (!vl53l1_collect_calibration(VL53L1_PASS_CALIBRATION_MS, true,
+                                      &pass_calibration))
+      {
+        if (run_active)
+        {
+          PRINTF("[VL53L1] pass calibration failed; run cancelled\r\n");
+          run_active = false;
+        }
+        continue;
+      }
+      vl53l1_print_calibration("pass", &pass_calibration);
+      if (!run_active)
+      {
+        continue;
+      }
+
+      ambient_net_average = ambient_calibration.net_signal_sum /
+                            (int32_t)ambient_calibration.profile_count;
+      pass_net_average = pass_calibration.net_signal_sum /
+                         (int32_t)pass_calibration.profile_count;
+      pass_signal_increases = pass_net_average > ambient_net_average;
+      {
+        const int32_t profile_delta = pass_net_average - ambient_net_average;
+        if (profile_delta > -(int32_t)VL53L1_CALIBRATION_MIN_DELTA &&
+            profile_delta < (int32_t)VL53L1_CALIBRATION_MIN_DELTA)
+        {
+          PRINTF("[VL53L1] calibration profiles are too similar: ambient_net=%ld "
+                 "pass_net=%ld delta=%ld; run cancelled\r\n",
+                 (long)ambient_net_average, (long)pass_net_average,
+                 (long)profile_delta);
+          run_active = false;
+          continue;
+        }
+        pass_net_threshold = ambient_net_average + (profile_delta / 2);
+      }
+      PRINTF("[VL53L1] detector profile: ambient_net=%ld pass_net=%ld "
+             "threshold=%ld direction=%s\r\n",
+             (long)ambient_net_average, (long)pass_net_average,
+             (long)pass_net_threshold,
+             pass_signal_increases ? "higher" : "lower");
+
       run_countdown();
+      if (!run_active)
+      {
+        continue;
+      }
       /* Timer runs from the end of the countdown; each pass resets it. */
       last_pass_tick = xTaskGetTickCount();
       pass_armed = false;
       candidate_samples = 0U;
       clear_samples = 0U;
+      countdown_done = true;
     }
     /* Data-ready is polled over I2C so it does not depend on the GPIO1 wiring
      * or polarity. */
@@ -836,107 +1157,85 @@ static void distance_led_task(void *argument)
     status = vl53l1_data_ready(&ready);
     if (status == HAL_OK && ready)
     {
-      status = vl53l1_read8(0x0089U, &range_status);
+      status = vl53l1_read_measurement(&measurement);
       if (status == HAL_OK)
       {
-        /* RESULT__FINAL_CROSSTALK_CORRECTED_RANGE_MM_SD0 is already in mm. */
-        status = vl53l1_read16(0x0096U, &distance_mm);
-      }
-      if (status == HAL_OK && (range_status & 0x1FU) == VL53L1_RANGE_STATUS_VALID)
-      {
-        status = vl53l1_read16(VL53L1_RESULT_SIGNAL_RATE, &signal_rate);
-      }
-      if (status == HAL_OK && (range_status & 0x1FU) == VL53L1_RANGE_STATUS_VALID)
-      {
-        status = vl53l1_read16(VL53L1_RESULT_AMBIENT_RATE, &ambient_rate);
-      }
-      if (status == HAL_OK)
-      {
-        range_status &= 0x1FU;
-        if (range_status == VL53L1_RANGE_STATUS_VALID)
+        const bool range_valid =
+          measurement.range_status == VL53L1_RANGE_STATUS_VALID;
+        const bool usable_signal =
+          range_valid && measurement.signal_rate >= RUN_PASS_MIN_SIGNAL_RATE_RAW;
+        const int32_t net_signal =
+          (int32_t)measurement.signal_rate - (int32_t)measurement.ambient_rate;
+        const bool matches_pass_profile = pass_signal_increases ?
+          net_signal > pass_net_threshold : net_signal < pass_net_threshold;
+        const bool gate_occupied =
+          measurement.distance_mm < RUN_PASS_THRESHOLD_MM &&
+          usable_signal && matches_pass_profile;
+
+        if (gate_occupied)
         {
-          const uint16_t net_signal =
-            (signal_rate > ambient_rate) ? (uint16_t)(signal_rate - ambient_rate) : 0U;
-          const bool usable_signal = net_signal >= RUN_PASS_MIN_NET_SIGNAL_RAW;
-          const bool strong_signal =
-            usable_signal &&
-            (uint32_t)signal_rate >= ((uint32_t)ambient_rate * 2U);
+          red_led_on();
+        }
+        else
+        {
+          red_led_off();
+        }
 
-          if (distance_mm < RUN_PASS_THRESHOLD_MM && usable_signal)
+        if (measurement.distance_mm >= RUN_PASS_THRESHOLD_MM)
+        {
+          candidate_samples = 0U;
+          if (clear_samples < RUN_PASS_CLEAR_SAMPLES)
           {
-            red_led_on();
+            ++clear_samples;
           }
-          else
+          if (clear_samples >= RUN_PASS_CLEAR_SAMPLES)
           {
-            red_led_off();
-          }
-
-          if (distance_mm >= RUN_PASS_THRESHOLD_MM)
-          {
-            candidate_samples = 0U;
-            if (clear_samples < RUN_PASS_CLEAR_SAMPLES)
-            {
-              ++clear_samples;
-            }
-            if (clear_samples >= RUN_PASS_CLEAR_SAMPLES)
-            {
-              pass_armed = true;
-            }
-          }
-          else
-          {
-            clear_samples = 0U;
-            if (!usable_signal)
-            {
-              candidate_samples = 0U;
-            }
-            else if (pass_armed)
-            {
-              uint16_t distance_delta =
-                (distance_mm > previous_candidate_distance) ?
-                (uint16_t)(distance_mm - previous_candidate_distance) :
-                (uint16_t)(previous_candidate_distance - distance_mm);
-
-              if (candidate_samples == 0U ||
-                  distance_delta > RUN_PASS_MAX_DISTANCE_DELTA_MM)
-              {
-                candidate_samples = 1U;
-              }
-              else if (candidate_samples < RUN_PASS_CANDIDATE_SAMPLES)
-              {
-                ++candidate_samples;
-              }
-              previous_candidate_distance = distance_mm;
-
-              /* Strong returns score immediately for fast passes; weaker
-               * returns need two nearby, ambient-separated samples. */
-              if (strong_signal || candidate_samples >= RUN_PASS_CANDIDATE_SAMPLES)
-              {
-                const TickType_t now = xTaskGetTickCount();
-                const uint32_t elapsed_ms =
-                  (uint32_t)((now - last_pass_tick) * portTICK_PERIOD_MS);
-                last_pass_tick = now;
-                pass_armed = false;
-                candidate_samples = 0U;
-                PRINTF("[RUN] split %lu.%lu s\r\n",
-                       (unsigned long)(elapsed_ms / 1000U),
-                       (unsigned long)((elapsed_ms / 100U) % 10U));
-                red_led_off();
-                app_splitspeak_post_split(elapsed_ms);
-                audio_speak_lap_time(elapsed_ms);
-              }
-            }
+            pass_armed = true;
           }
         }
         else
         {
-          candidate_samples = 0U;
           clear_samples = 0U;
-          red_led_off();
+          if (pass_armed && gate_occupied)
+          {
+            uint16_t distance_delta =
+              (measurement.distance_mm > previous_candidate_distance) ?
+              (uint16_t)(measurement.distance_mm - previous_candidate_distance) :
+              (uint16_t)(previous_candidate_distance - measurement.distance_mm);
+
+            if (candidate_samples == 0U ||
+                distance_delta > RUN_PASS_MAX_DISTANCE_DELTA_MM)
+            {
+              candidate_samples = 1U;
+            }
+            else if (candidate_samples < RUN_PASS_CANDIDATE_SAMPLES)
+            {
+              ++candidate_samples;
+            }
+            previous_candidate_distance = measurement.distance_mm;
+
+            if (candidate_samples >= RUN_PASS_CANDIDATE_SAMPLES)
+            {
+              const TickType_t now = xTaskGetTickCount();
+              const uint32_t elapsed_ms =
+                (uint32_t)((now - last_pass_tick) * portTICK_PERIOD_MS);
+              last_pass_tick = now;
+              pass_armed = false;
+              candidate_samples = 0U;
+              PRINTF("[RUN] split %lu.%lu s\r\n",
+                     (unsigned long)(elapsed_ms / 1000U),
+                     (unsigned long)((elapsed_ms / 100U) % 10U));
+              red_led_off();
+              app_splitspeak_post_split(elapsed_ms);
+              audio_speak_lap_time(elapsed_ms);
+            }
+          }
+          else
+          {
+            candidate_samples = 0U;
+          }
         }
       }
-      /* Always clear the interrupt so the next measurement can be reported. */
-      (void)vl53l1_write8(0x0086U, 0x01U);
     }
 
     if (status != HAL_OK)

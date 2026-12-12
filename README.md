@@ -26,35 +26,46 @@ every split with a built-in robotic voice, and uploads the split to
              (pass edge scores a split)
 ```
 
-1. **Watch the line.** The VL53L1X sensor free-ranges continuously in short 
-   distance mode with a 20 ms timing budget (a new distance sample roughly 
-   every 20 ms). Nothing is timed while no runner is present.
-2. **Arm on approach.** Two consecutive valid readings above the 40 cm
-   threshold (`RUN_PASS_THRESHOLD_MM`, `main.c`) arm the gate. Invalid readings
-   do not count as clear samples.
-3. **Detect the pass.** An ambient-separated return that meets the minimum net
-   signal threshold scores immediately when the runner enters the 40 cm zone.
-   Weaker returns must be present in two consecutive, distance-consistent
-   readings and stand out from the measured ambient rate. This keeps fast
-   passes detectable while rejecting ambient-dominated readings. After scoring,
-   the gate stays disarmed until two valid readings show that it has cleared
-   beyond 40 cm, so a runner lingering in the gate scores only once.
-4. **Time the interval.** The split is the elapsed time since the previous 
-   pass (or since the 3-2-1 countdown at the start of the run), measured with 
+1. **Calibrate the empty gate.** At boot, the sensor initializes and records
+   two seconds of ambient readings while the gate is empty. Serial output
+   reports sample counts and average/minimum/maximum signal-minus-ambient
+   readings, along with average signal, ambient, and valid distance. Double
+   pressing PE13 while idle repeats this calibration to update the baseline.
+2. **Calibrate the runner.** Press PE13 while standing at the normal crossing
+   distance, then hold position for one second. SplitSpeak prints the runner
+   calibration readings and compares that profile with the empty-gate profile.
+   If too few valid near-range samples were collected or the profiles are too
+   similar, the run is cancelled rather than starting with an unreliable
+   detector.
+3. **Start and arm.** The voice countdown plays after runner calibration. The
+   gate stays disarmed after the countdown until five readings show that the
+   runner has cleared beyond 40 cm. It then detects the next entry.
+4. **Detect the pass.** A valid range below 40 cm must match the calibrated
+   signal-minus-ambient profile and be present in two consecutive readings
+   within 20 cm of each other. The red LED lights while a reading matches the
+   calibrated runner profile. After scoring, the gate stays disarmed until
+   five readings show that it has cleared beyond 40 cm, so a runner lingering
+   in the gate scores only once.
+5. **Time the interval.** The split is the elapsed time since the previous
+   pass (or since the 3-2-1 countdown at the start of the run), measured with
    the FreeRTOS tick counter.
-5. **Speak the split.** Each split is spoken aloud through the DAC with the 
-   built-in Talkie LPC-10 speech synthesizer, using clock vocabulary: 
+6. **Speak the split.** Each split is spoken aloud through the DAC with the
+   built-in Talkie LPC-10 speech synthesizer, using clock vocabulary:
    "oh five", "thirteen", "one twenty five".
-6. **Upload the split.** In parallel, the split is queued and POSTed to 
-   `g-dc.be` as `split=<min>:<sec>` (e.g. `split=1:25`), so a slow network 
+7. **Upload the split.** In parallel, the split is queued and POSTed to
+   `g-dc.be` as `split=<min>:<sec>` (e.g. `split=1:25`), so a slow network
    never blocks the lap detection.
 
 ### Run control
 
-- **PE13 button** starts and stops the run. While the run is active the PC0 
-  LED blinks.
-- A voice countdown - "3", "2", "1", "START" - plays before the first pass of 
-  each run, so the timer starts fair and square.
+- **PE13 button:** while idle, a single press starts the run after a 500 ms
+  double-press window; a second press within that window calibrates ambient
+  with the gate empty and leaves the device idle. During a run, a press stops
+  it; a second press within 500 ms then starts ambient calibration. The PC0
+  LED blinks while the run is active.
+- Runner calibration happens after a single-press start and before the voice
+  countdown - "3", "2", "1", "START" - so the runner can be in position during
+  calibration and clear the gate after "START".
 - **PC13 user button** speaks the current time-of-day ("Good morning. The time 
   is eleven thirty six A M") and also POSTs it as `splittime=YYYY-MM-DD HH:MM:SS`.
 
@@ -81,7 +92,7 @@ frames come from the Talkie "Vocab_US_Clock" vocabulary (see
 |-------------------|------|---------------------------------------------------|
 | VL53L1X I2C SCL   | PB6  | I2C1 @ 100 kHz                                    |
 | VL53L1X I2C SDA   | PB7  |                                                   |
-| VL53L1X XSHUT     | PB5  | sensor reset; re-initialized at the start of every run |
+| VL53L1X XSHUT     | PB5  | sensor reset; sensor initializes and calibrates at boot |
 | VL53L1X GPIO1     | PH1  | data-ready interrupt (data-ready is also polled)  |
 | Speaker (DAC1_OUT1)| PA4 | amplified speaker for Talkie speech               |
 | Red distance LED  | PG1  | active-low; on while a runner is inside the gate  |
@@ -90,7 +101,9 @@ frames come from the Talkie "Vocab_US_Clock" vocabulary (see
 | Run start/stop    | PE13 | press to start the run, press again to stop it    |
 | User button       | PC13 | speaks and posts the current time                 |
 
-Gate distance threshold: 40 cm (`RUN_PASS_THRESHOLD_MM` in `main.c`).
+Gate distance threshold: 40 cm (`RUN_PASS_THRESHOLD_MM` in `main.c`). Ambient
+and runner calibration durations and the minimum profile separation are
+defined in `main.c`.
 
 ## 3. Network
 
