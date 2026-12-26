@@ -16,16 +16,50 @@
 #define USER_BUTTON_PORT HAL_GPIOC
 #define USER_BUTTON_PIN HAL_GPIO_PIN_13
 #define SPLITSPEAK_HOST "g-dc.be"
+#define SPLITSPEAK_DEVICE "splitspeak-01"
+
+typedef struct
+{
+  char event[6];
+  uint32_t session_id;
+  uint32_t lap_number;
+  uint32_t split_ms;
+  uint64_t timestamp;
+  uint8_t timestamp_valid;
+} split_event_t;
 
 static ip_addr_t split_speak_address;
 static uint8_t split_speak_address_valid;
 static QueueHandle_t split_queue;
 
+static void split_speak_format_u64(char *buffer, size_t buffer_size, uint64_t value)
+{
+  char reversed[20];
+  size_t digits = 0U;
+  size_t i;
+
+  do
+  {
+    reversed[digits++] = (char)('0' + (value % 10ULL));
+    value /= 10ULL;
+  } while (value != 0ULL && digits < sizeof(reversed));
+
+  if (buffer_size <= digits)
+  {
+    if (buffer_size > 0U)
+      buffer[0] = '\0';
+    return;
+  }
+  for (i = 0U; i < digits; ++i)
+    buffer[i] = reversed[digits - i - 1U];
+  buffer[digits] = '\0';
+}
+
 static void split_speak_post(const char *body)
 {
   ip_addr_t address;
   struct netconn *conn;
-  char request[256];
+  char request[512];
   int body_len;
   int request_len;
   err_t err;
@@ -62,9 +96,9 @@ static void split_speak_post(const char *body)
   body_len = (int)strlen(body);
   request_len = snprintf(request, sizeof(request),
     "POST /sense/splitspeak HTTP/1.1\r\nHost: " SPLITSPEAK_HOST
-    "\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %d\r\n"
+    "\r\nContent-Type: application/json\r\nContent-Length: %d\r\n"
     "Connection: close\r\n\r\n%s", body_len, body);
-  if (body_len > 0 && body_len < 100 &&
+  if (body_len > 0 && body_len < 256 &&
       request_len > 0 && request_len < (int)sizeof(request))
     err = netconn_write_partly(conn, request, (size_t)request_len, NETCONN_COPY,
                                &bytes_written);
@@ -139,41 +173,58 @@ static void split_speak_task(void *argument)
   }
 }
 
-/* Blocks on the split queue and POSTs each lap time as split=<min>:<sec>,
- * e.g. 85200 ms -> split=1:25. Runs on its own task so a slow network never
+/* Blocks on the event queue and POSTs each session event as JSON. Runs on its
+ * own task so a slow network never
  * blocks the lap detection. */
 static void split_post_task(void *argument)
 {
-  uint32_t split_ms;
+  split_event_t event;
   (void)argument;
 
   for (;;)
   {
-    if (xQueueReceive(split_queue, &split_ms, portMAX_DELAY) == pdTRUE)
+    if (xQueueReceive(split_queue, &event, portMAX_DELAY) == pdTRUE)
     {
-      const uint32_t seconds_total = split_ms / 1000U;
-      char body[24];
-      (void)snprintf(body, sizeof(body), "split=%lu:%02lu",
-                     (unsigned long)(seconds_total / 60U),
-                     (unsigned long)(seconds_total % 60U));
+      char body[256];
+      char timestamp_text[21];
+      split_speak_format_u64(timestamp_text, sizeof(timestamp_text), event.timestamp);
+      (void)snprintf(body, sizeof(body),
+        "{\"device\":\"" SPLITSPEAK_DEVICE "\",\"event\":\"%s\","
+        "\"session_id\":%lu,\"lap_number\":%lu,\"split_ms\":%lu,"
+        "\"timestamp_valid\":%s,\"timestamp\":%s}",
+        event.event, (unsigned long)event.session_id,
+        (unsigned long)event.lap_number, (unsigned long)event.split_ms,
+        event.timestamp_valid ? "true" : "false",
+        timestamp_text);
       split_speak_post(body);
     }
   }
 }
 
-void app_splitspeak_post_split(uint32_t split_ms)
+void app_splitspeak_post_event(const char *event_name, uint32_t session_id,
+                               uint32_t lap_number, uint32_t split_ms)
 {
-  if (split_queue == NULL ||
-      xQueueSend(split_queue, &split_ms, 0U) != pdTRUE)
+  split_event_t event;
+  if (event_name == NULL || strlen(event_name) >= sizeof(event.event))
+    return;
+  memset(&event, 0, sizeof(event));
+  (void)snprintf(event.event, sizeof(event.event), "%s", event_name);
+  event.session_id = session_id;
+  event.lap_number = lap_number;
+  event.split_ms = split_ms;
+  event.timestamp_valid = app_sntp_is_internet_connected();
+  event.timestamp = event.timestamp_valid ?
+    ((uint64_t)app_sntp_get_unix_time() * 1000ULL) : 0ULL;
+  if (split_queue == NULL || xQueueSend(split_queue, &event, 0U) != pdTRUE)
   {
-    APP_LOG_ERROR(APP_NAME, "Split POST queue full; split %lu ms dropped\n",
-                  (unsigned long)split_ms);
+    APP_LOG_ERROR(APP_NAME, "Session event queue full; %s event dropped\n",
+                  event.event);
   }
 }
 
 void app_splitspeak_start(void)
 {
-  split_queue = xQueueCreate(4U, sizeof(uint32_t));
+  split_queue = xQueueCreate(8U, sizeof(split_event_t));
 
   xTaskCreate(split_post_task, "SplitPost", configMINIMAL_STACK_SIZE * 4U,
               NULL, APP_SNTP_CLIENT_THREAD_PRIO, NULL);

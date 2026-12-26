@@ -6,7 +6,7 @@
   *                  then calls the example entry point.
   ******************************************************************************
   *
-  * Copyright (c) 2026 STMicroelectronics.
+  * Copyright (c) 2026 G-DC.
   * All rights reserved.
   *
   * This software is licensed under terms that can be found in the LICENSE file
@@ -59,8 +59,8 @@ app_status_t ExecStatus = EXEC_STATUS_UNKNOWN; /* application status */
 
 /* Private functions prototype -----------------------------------------------*/
 static void error_handler(void);
-static void distance_led_task(void *argument);
-static void network_led_task(void *argument);
+static void tof_sensor_task(void *argument);
+static void internet_connected_task(void *argument);
 static void run_button_task(void *argument);
 static void run_countdown(void);
 static void red_led_on(void);
@@ -150,6 +150,10 @@ static volatile bool run_active = false;
 static volatile bool vl53l1_calibrated = false;
 static volatile bool ambient_calibration_requested = false;
 static volatile bool ambient_calibration_in_progress = false;
+static volatile bool run_session_started = false;
+static volatile uint32_t run_session_id = 0U;
+static volatile uint32_t run_lap_number = 0U;
+static volatile uint32_t run_last_split_ms = 0U;
 
 static hal_i2c_handle_t vl53l1_i2c;
 static const char *vl53l1_init_stage = "not started";
@@ -319,13 +323,13 @@ int main(void)
     if (ExecStatus != EXEC_STATUS_ERROR)
     {
       BaseType_t task_status;
-      PRINTF("[VL53L1] creating distance task\r\n");
-      task_status = xTaskCreate(distance_led_task, "DistanceLED",
+      PRINTF("[VL53L1] creating ToF sensor task\r\n");
+      task_status = xTaskCreate(tof_sensor_task, "ToFSensor",
                                 configMINIMAL_STACK_SIZE * 2U, NULL,
                                 tskIDLE_PRIORITY + 2U, NULL);
       if (task_status != pdPASS)
       {
-        PRINTF("[VL53L1] distance task creation failed\r\n");
+        PRINTF("[VL53L1] ToF sensor task creation failed\r\n");
       }
 
       task_status = xTaskCreate(run_button_task, "RunButton",
@@ -336,12 +340,12 @@ int main(void)
         PRINTF("[RUN] run button task creation failed\r\n");
       }
 
-      task_status = xTaskCreate(network_led_task, "NetworkLED",
+      task_status = xTaskCreate(internet_connected_task, "InternetConnected",
                                 configMINIMAL_STACK_SIZE * 2U, NULL,
                                 tskIDLE_PRIORITY + 1U, NULL);
       if (task_status != pdPASS)
       {
-        PRINTF("[NET] network LED task creation failed\r\n");
+        PRINTF("[NET] internet connected task creation failed\r\n");
       }
 
       /** ########## Step 2 ##########
@@ -978,6 +982,12 @@ static void run_button_task(void *argument)
         if (run_active)
         {
           run_active = false;
+          if (run_session_started)
+          {
+            app_splitspeak_post_event("stop", run_session_id,
+                                      run_lap_number, run_last_split_ms);
+            run_session_started = false;
+          }
           HAL_GPIO_WritePin(RUN_LED_PORT, RUN_LED_PIN, HAL_GPIO_PIN_RESET);
           PRINTF("[RUN] stopped\r\n");
           pending_click_stopped_run = true;
@@ -1007,7 +1017,7 @@ static void run_button_task(void *argument)
   }
 }
 
-static void distance_led_task(void *argument)
+static void tof_sensor_task(void *argument)
 {
   vl53l1_measurement_t measurement;
   vl53l1_calibration_t ambient_calibration;
@@ -1149,6 +1159,15 @@ static void distance_led_task(void *argument)
       pass_armed = false;
       candidate_samples = 0U;
       clear_samples = 0U;
+      ++run_session_id;
+      if (run_session_id == 0U)
+      {
+        ++run_session_id;
+      }
+      run_lap_number = 0U;
+      run_last_split_ms = 0U;
+      run_session_started = true;
+      app_splitspeak_post_event("start", run_session_id, 0U, 0U);
       countdown_done = true;
     }
     /* Data-ready is polled over I2C so it does not depend on the GPIO1 wiring
@@ -1220,13 +1239,16 @@ static void distance_led_task(void *argument)
               const uint32_t elapsed_ms =
                 (uint32_t)((now - last_pass_tick) * portTICK_PERIOD_MS);
               last_pass_tick = now;
+              ++run_lap_number;
+              run_last_split_ms = elapsed_ms;
               pass_armed = false;
               candidate_samples = 0U;
               PRINTF("[RUN] split %lu.%lu s\r\n",
                      (unsigned long)(elapsed_ms / 1000U),
                      (unsigned long)((elapsed_ms / 100U) % 10U));
               red_led_off();
-              app_splitspeak_post_split(elapsed_ms);
+              app_splitspeak_post_event("lap", run_session_id,
+                                        run_lap_number, elapsed_ms);
               audio_speak_lap_time(elapsed_ms);
             }
           }
@@ -1252,13 +1274,13 @@ static void distance_led_task(void *argument)
     {
       last_heartbeat = xTaskGetTickCount();
     }
-    /* Sensorfree-ranges every ~20 ms; poll well below that so samples are
+    /* The sensor ranges every ~20 ms; poll well below that so samples are
      * picked up without added latency. */
     vTaskDelay(pdMS_TO_TICKS(5U));
   }
 }
 
-static void network_led_task(void *argument)
+static void internet_connected_task(void *argument)
 {
   uint8_t was_connected = 0U;
   (void)argument;
