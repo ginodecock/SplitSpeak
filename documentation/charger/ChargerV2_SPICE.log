@@ -1,0 +1,108 @@
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(106): Unknown parameter
+rR37 29 0 3.3 vresR37  
+              ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(110): Unknown parameter
+rR36 28 33 33 vresR36  
+              ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(117): Unknown parameter
+rR35 26 25 3.3 vresR35  
+               ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(121): Unknown parameter
+rR34 22 23 33 vresR34  
+              ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(128): Unknown parameter
+rR33 21 17 3.3 vresR33  
+               ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(132): Unknown parameter
+rR30 20 18 33 vresR30  
+              ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(139): Unknown parameter
+rR31 40 0 20 vresR31  
+             ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(143): Unknown parameter
+rR17 31 19 20000 vresR17  
+                 ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(156): Unknown parameter
+rR32 39 40 330000 vresR32  
+                  ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(166): Unknown parameter
+rR29 9 41 10000 vresR29  
+                ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(170): Unknown parameter
+rR10 5 7 10000 vresR10  
+               ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(180): Unknown parameter
+rR28 39 0 10000 vresR28  
+                ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(184): Unknown parameter
+rR27 9 39 30000 vresR27  
+                ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(188): Unknown parameter
+rR26 25 33 1000 vresR26  
+                ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(192): Unknown parameter
+rR25 25 34 20000 vresR25  
+                 ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(196): Unknown parameter
+rR24 34 0 29000 vresR24  
+                ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(200): Unknown parameter
+rR23 0 32 0.12 vresR23  
+               ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(204): Unknown parameter
+rR22 17 23 1000 vresR22  
+                ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(208): Unknown parameter
+rR21 17 27 20000 vresR21  
+                 ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(212): Unknown parameter
+rR20 27 25 29000 vresR20  
+                 ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(216): Unknown parameter
+rR19 25 24 0.12 vresR19  
+                ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(220): Unknown parameter
+rR18 31 18 1000 vresR18  
+                ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(224): Unknown parameter
+rR16 19 17 29000 vresR16  
+                 ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(228): Unknown parameter
+rR14 17 16 0.12 vresR14  
+                ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(232): Unknown parameter
+rR15 14 1 100 vresR15  
+              ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(444): Unknown parameter
+rR11 9 12 1000 vresR11  
+               ^^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(448): Unknown parameter
+rR9 9 11 33000 vresR9  
+               ^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(452): Unknown parameter
+rR8 10 0 10000 vresR8  
+               ^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(456): Unknown parameter
+rR7 9 8 33000 vresR7  
+              ^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(460): Unknown parameter
+rR6 7 0 1800 vresR6  
+             ^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(464): Unknown parameter
+rR5 6 0 10000 vresR5  
+              ^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(468): Unknown parameter
+rR4 2 5 4700 vresR4  
+             ^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(472): Unknown parameter
+rR3 3 4 10000 vresR3  
+              ^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(476): Unknown parameter
+rR2 1 3 100000 vresR2  
+               ^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(480): Unknown parameter
+rR1 2 1 0.6 vresR1  
+            ^^^^^^
+C:\Projects\SplitSpeakV4\documentation\charger\ChargerV2_SPICE.cir(646): Unknown parameter
+R2  4  2  2.495E3 RMOD
+                  ^^^^

@@ -4748,7 +4748,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 132.334 122.682 0)
 			(hide yes)
 			(show_name no)
@@ -4996,7 +4996,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 117.602 77.978 0)
 			(hide yes)
 			(show_name no)
@@ -5206,7 +5206,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 109.474 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -5454,7 +5454,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 56.896 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -5572,7 +5572,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 228.346 81.026 0)
 			(hide yes)
 			(show_name no)
@@ -5912,7 +5912,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 47.752 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -6385,7 +6385,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Fuse:Fuse_Littelfuse-LVR100"
 			(at 88.9 96.266 0)
 			(hide yes)
 			(show_name no)
@@ -6648,7 +6648,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 148.336 51.816 0)
 			(hide yes)
 			(show_name no)
@@ -6766,7 +6766,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 167.64 75.692 0)
 			(hide yes)
 			(show_name no)
@@ -6884,7 +6884,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 110.49 157.988 0)
 			(hide yes)
 			(show_name no)
@@ -7002,7 +7002,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 48.768 157.988 0)
 			(hide yes)
 			(show_name no)
@@ -7200,7 +7200,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 126.746 34.544 0)
 			(hide yes)
 			(show_name no)
@@ -7451,7 +7451,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 132.334 56.388 0)
 			(hide yes)
 			(show_name no)
@@ -7569,7 +7569,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 287.02 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -7687,7 +7687,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 168.91 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -7805,7 +7805,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 191.77 127.254 0)
 			(hide yes)
 			(show_name no)
@@ -8054,7 +8054,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 217.17 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -8314,7 +8314,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 44.45 141.986 0)
 			(hide yes)
 			(show_name no)
@@ -8432,7 +8432,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 98.044 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -8550,7 +8550,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 84.328 26.67 0)
 			(hide yes)
 			(show_name no)
@@ -9236,7 +9236,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 241.046 107.188 0)
 			(hide yes)
 			(show_name no)
@@ -9708,7 +9708,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ICs And Semiconductors THD:LED_3MM_GREEN_1C-2A"
 			(at 217.17 107.442 0)
 			(hide yes)
 			(show_name no)
@@ -9838,7 +9838,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 248.92 81.026 0)
 			(hide yes)
 			(show_name no)
@@ -9956,7 +9956,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 148.336 31.242 0)
 			(hide yes)
 			(show_name no)
@@ -10154,7 +10154,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 165.608 141.986 0)
 			(hide yes)
 			(show_name no)
@@ -10402,7 +10402,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 99.06 77.978 0)
 			(hide yes)
 			(show_name no)
@@ -10520,7 +10520,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 228.346 126.746 0)
 			(hide yes)
 			(show_name no)
@@ -10638,7 +10638,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 157.48 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -10756,7 +10756,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 70.612 127.254 0)
 			(hide yes)
 			(show_name no)
@@ -10874,7 +10874,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 118.618 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -11110,7 +11110,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 201.168 129.286 0)
 			(hide yes)
 			(show_name no)
@@ -11228,7 +11228,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 126.746 18.542 0)
 			(hide yes)
 			(show_name no)
@@ -11479,7 +11479,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 201.168 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -11810,7 +11810,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 36.322 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -12008,7 +12008,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 106.172 141.986 0)
 			(hide yes)
 			(show_name no)
@@ -12126,7 +12126,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 201.168 101.854 0)
 			(hide yes)
 			(show_name no)
@@ -12398,7 +12398,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 178.054 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -12516,7 +12516,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 132.334 76.962 0)
 			(hide yes)
 			(show_name no)
@@ -12634,7 +12634,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistors THD:RES_VISHAY_CMF55"
 			(at 169.926 157.988 0)
 			(hide yes)
 			(show_name no)
