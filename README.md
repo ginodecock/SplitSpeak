@@ -33,14 +33,53 @@ Set SplitSpeak down at the finish line, press Start, and run. Every time you cro
 
 ## 1. How It Works: Calibration, Detection & Telemetry
 
-```
-  Idle (!run_active)              Start Pressed (PE13)              Active Run (PC0 blinking)
-  ┌───────────────────┐           ┌───────────────────────┐         ┌──────────────────────────────┐
-  │ 2 s Empty-Gate    │──1× PE13─▶│ 1 s Runner-Profile    │──valid─▶│ Countdown ("3, 2, 1, go")    │
-  │ Ambient Baseline  │           │ Calibration (< 40 cm) │         │  └─▶ Arm after 5 clear reads │
-  └───────────────────┘           └───────────────────────┘         │  └─▶ Detect 2-sample pass    │
-           ▲                                  │                     │  └─▶ Speak + POST JSON lap   │
-           └────── 2× PE13 (500 ms) ──────────┴──── too similar ────┴──────────────────────────────┘
+The full end-to-end flow—from boot calibration and runner pass detection through voice playback and cloud logging—is captured below (also saved in [documentation/splitspeak-flow.md](documentation/splitspeak-flow.md)):
+
+```mermaid
+flowchart TD
+  subgraph BOOT["1. Boot & Initialization"]
+    PWR["3S Li-ion BMS / Power On"] --> SYS["mx_system_init & app_init (LwIP, SNTP, SplitQueue)"]
+    SYS --> SPK_BOOT["audio_speak_startup: startup.wav -> PA4 DAC1 -> TDA1010A Speakers"]
+    SYS --> NET_UP["internet_connected_task: SNTP synced -> PA5 LED + connected.wav"]
+    SPK_BOOT --> TOF_INIT["vl53l1_init (Short Mode, 20 ms Budget, >= 0.5 MCPS)"]
+    TOF_INIT --> AMB_CAL["2 s Empty-Gate Ambient Calibration (baseline net_signal)"]
+  end
+
+  subgraph CTRL["2. Idle, Controls & Runner Calibration"]
+    AMB_CAL --> IDLE["Idle (run_active = false, PC0 LED off)"]
+    IDLE -->|"PE13 double press (< 500 ms)"| AMB_CAL
+    IDLE -->|"PC13 user button"| TIME_CHK["Speak 24h HH:MM (0-59 PCM) & POST splittime"]
+    IDLE -->|"PE13 single press"| PASS_CAL["1 s Runner-Profile Calibration (< 400 mm)"]
+    PASS_CAL --> CAL_CHK{"Valid >= 10 samples & |delta| >= 0x0040?"}
+    CAL_CHK -- "No (cancel run)" --> IDLE
+    CAL_CHK -- "Yes (set pass_net_threshold)" --> CD["Play 321go.wav & Queue 'start' JSON"]
+  end
+
+  subgraph RUN["3. Gate Arming, Pass Detection & Voice"]
+    CD --> ARM["Reset last_pass_tick; Wait 5 clear reads (>= 400 mm)"]
+    ARM --> POLL["Poll VL53L1X every 5 ms (20 ms sensor cadence)"]
+    POLL -->|"PE13 press"| STOP_EVT["Queue 'stop' JSON & Stop Run"]
+    STOP_EVT --> IDLE
+    POLL --> GATE_CHK{"Valid, >= 0.5 MCPS, < 400 mm, crosses threshold?"}
+    GATE_CHK -- "No (clear >= 400 mm x5 -> re-arm)" --> POLL
+    GATE_CHK -- "Yes (PG1 red LED on)" --> CONSEC{"2 consecutive reads within 200 mm?"}
+    CONSEC -- "No" --> POLL
+    CONSEC -- "Yes (score lap)" --> LAP["Compute elapsed_ms, Disarm, Update last_pass_tick"]
+    LAP --> SPEAK_LAP["audio_speak_lap_time: 0-59 PCM -> PA4 DAC1 -> Speakers"]
+    LAP --> QUEUE_LAP["Queue 'lap' JSON event (non-blocking)"]
+    QUEUE_LAP --> POLL
+  end
+
+  subgraph CLOUD["4. Portable Field Network & Cloud Backend"]
+    QUEUE_LAP --> POST_TASK["SplitPost FreeRTOS Task (LwIP HTTP POST)"]
+    CD --> POST_TASK
+    STOP_EVT --> POST_TASK
+    POST_TASK --> RPI["Raspberry Pi Gateway (br0 192.168.168.138/24 NAT -> iPhone USB)"]
+    RPI -->|"POST http://g-dc.be:83/sense/splitspeak"| NR["Node-RED Flow (HTTP 200)"]
+    NR -->|"Format lap"| SLACK["Slack & Smartwatch Alert"]
+    NR -->|"Collect session (start..stop)"| GSCRIPT["Google Apps Script"]
+    GSCRIPT --> GSHEET["Google Sheets Per-Session Tab (Lap, Split, Cumulative, Clock Time)"]
+  end
 ```
 
 ### Two-Stage Adaptive Calibration
@@ -185,7 +224,7 @@ Real track data from a 12 × 400 m (4.8 km) session (`22:40.948` total) logged b
 | [audio/samples](audio/samples) | Source WAV files and Audacity projects used to generate `audio_samples.h` |
 | [app_splitspeak.c](app_splitspeak.c) / [app_splitspeak.h](app_splitspeak.h) | FreeRTOS event queue and HTTP JSON telemetry client (`start`, `lap`, `stop`, `splittime`) |
 | [app_sntp_client.c](app_sntp_client.c) / [app_lwip.c](app_lwip.c) / [app_config.h](app_config.h) | LwIP Ethernet stack, DHCP + static fallback, mDNS (`SplitSpeak`), and SNTP RTC synchronization |
-| [documentation](documentation) | Hardware photos, KiCad/Multisim schematics (audio amp, 3S BMS/charger), panel artwork, Node-RED flow, Google Apps Script, network setup, and race analysis |
+| [documentation](documentation) | Hardware photos, KiCad/Multisim schematics (audio amp, 3S BMS/charger), panel artwork, [end-to-end Mermaid flow](documentation/splitspeak-flow.md), Node-RED flow, Google Apps Script, network setup, and race analysis |
 | [CMakeLists.txt](CMakeLists.txt) / [CMakePresets.json](CMakePresets.json) | STM32Cube CMake + Ninja build configuration (`debug_GCC_NUCLEO-C5A3ZG` / `release_GCC_NUCLEO-C5A3ZG`) |
 
 ---
