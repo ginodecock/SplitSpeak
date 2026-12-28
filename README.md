@@ -1,135 +1,213 @@
-# SplitSpeak
+<p align="center">
+  <img src="splitspeak-logo.svg" alt="SplitSpeak logo" width="128" />
+</p>
 
-A talking run-timing gate for a run / interval workout, built on an STM32 
-NUCLEO-C5A3ZG board with FreeRTOS, LwIP and a VL53L1X Time-of-Flight laser 
-distance sensor.
+<h1 align="center">SplitSpeak</h1>
 
-Place the sensor at the finish line. SplitSpeak watches the line, calls out 
-every split with a built-in robotic voice, and uploads the split to 
-[g-dc.be](https://g-dc.be) over Wi-Fi/Ethernet (plain HTTP).
+<p align="center">
+  <strong>Hands-free, talking laser timing gate for track intervals and tempo runs.</strong><br/>
+  Built on an STM32 NUCLEO-C5A3ZG, FreeRTOS, LwIP, a VL53L1X Time-of-Flight laser sensor, 16 kHz PCM voice audio, and Node-RED / Google Sheets telemetry.
+</p>
+
+<p align="center">
+  Featured in Elektor Magazine: <a href="https://www.elektormagazine.com/labs/splitspeak-track-sporting-split-times">SplitSpeak: Track sporting split times</a>
+</p>
 
 ---
 
-## 1. The principle: how SplitSpeak tracks your run
+Set SplitSpeak down at the finish line, press Start, and run. Every time you cross the 40 cm laser gate, SplitSpeak measures your lap down to FreeRTOS tick precision, announces your split time aloud through its built-in amplified speakers, and streams the session to the cloud for instant Slack/smartwatch alerts and automatic Google Sheets logging—no phone in hand, no manual stopwatch taps, and no guessing your pace mid-workout.
+
+<p align="center">
+  <img src="documentation/SplitSpeak_Front.jpeg" alt="SplitSpeak front panel with VL53L1X sensor" width="820" />
+</p>
+
+## Why SplitSpeak?
+
+- **Zero-touch interval timing** — Simply run past the gate; an optical Time-of-Flight laser beam detects each pass automatically.
+- **Immediate voice coaching** — Speaks startup, network-ready, `"3, 2, 1, go"` countdown, and every lap split aloud using 16 kHz 8-bit PCM audio clips over `DAC1` into an onboard TDA1010A stereo amplifier.
+- **Environment-aware calibration** — Adapts to bright outdoor tracks or indoor walls with a two-stage empty-gate ambient + runner-profile calibration before every session.
+- **Live cloud logging & alerts** — Non-blocking JSON session events (`start`, `lap`, `stop`) flow via Node-RED to Slack notifications and auto-generated per-session Google Sheets tabs.
+- **Self-contained for the track** — Custom 3S Li-ion BMS/charger and an internal Raspberry Pi Ethernet/Wi-Fi gateway tethered to an iPhone provide portable power and internet anywhere.
+
+---
+
+## 1. How It Works: Calibration, Detection & Telemetry
 
 ```
-             sensor gate at the finish line
-             |
-             |    1. runner approaches:    distance > 40 cm
-             |       the gate is "armed" for a pass
-             v
-       ~~~ ~~~ ~~~
-             |
-             |    2. runner crosses:       distance <= 40 cm
-             |       red LED lights up while inside the gate
-             v
-             (pass edge scores a split)
+  Idle (!run_active)              Start Pressed (PE13)              Active Run (PC0 blinking)
+  ┌───────────────────┐           ┌───────────────────────┐         ┌──────────────────────────────┐
+  │ 2 s Empty-Gate    │──1× PE13─▶│ 1 s Runner-Profile    │──valid─▶│ Countdown ("3, 2, 1, go")    │
+  │ Ambient Baseline  │           │ Calibration (< 40 cm) │         │  └─▶ Arm after 5 clear reads │
+  └───────────────────┘           └───────────────────────┘         │  └─▶ Detect 2-sample pass    │
+           ▲                                  │                     │  └─▶ Speak + POST JSON lap   │
+           └────── 2× PE13 (500 ms) ──────────┴──── too similar ────┴──────────────────────────────┘
 ```
 
-1. **Calibrate the empty gate.** At boot, the sensor initializes and records
-   two seconds of ambient readings while the gate is empty. Serial output
-   reports sample counts and average/minimum/maximum signal-minus-ambient
-   readings, along with average signal, ambient, and valid distance. Double
-   pressing PE13 while idle repeats this calibration to update the baseline.
-2. **Calibrate the runner.** Press PE13 while standing at the normal crossing
-   distance, then hold position for one second. SplitSpeak prints the runner
-   calibration readings and compares that profile with the empty-gate profile.
-   If too few valid near-range samples were collected or the profiles are too
-   similar, the run is cancelled rather than starting with an unreliable
-   detector.
-3. **Start and arm.** The voice countdown plays after runner calibration. The
-   gate stays disarmed after the countdown until five readings show that the
-   runner has cleared beyond 40 cm. It then detects the next entry.
-4. **Detect the pass.** A valid range below 40 cm must match the calibrated
-   signal-minus-ambient profile and be present in two consecutive readings
-   within 20 cm of each other. The red LED lights while a reading matches the
-   calibrated runner profile. After scoring, the gate stays disarmed until
-   five readings show that it has cleared beyond 40 cm, so a runner lingering
-   in the gate scores only once.
-5. **Time the interval.** The split is the elapsed time since the previous
-   pass (or since the 3-2-1 countdown at the start of the run), measured with
-   the FreeRTOS tick counter.
-6. **Speak the split.** Each split is spoken aloud through the DAC with the
-   built-in Talkie LPC-10 speech synthesizer, using clock vocabulary:
-   "oh five", "thirteen", "one twenty five".
-7. **Upload the split.** In parallel, the split is queued and POSTed to
-   `g-dc.be` as `split=<min>:<sec>` (e.g. `split=1:25`), so a slow network
-   never blocks the lap detection.
+### Two-Stage Adaptive Calibration
+Outdoor sunlight, track surfaces, and nearby walls all shift the VL53L1X sensor's ambient photon count. SplitSpeak calibrates against your exact venue before timing starts:
 
-### Run control
+1. **Empty-gate ambient calibration (2 s):** Runs automatically on boot (`vl53l1_init()` configures short-distance mode, 20 ms timing budget, 20 ms inter-measurement period, and a lowered `0.5 MCPS` minimum return threshold to catch weaker leg returns). SplitSpeak collects 2 seconds of baseline `signal_rate - ambient_rate` readings (`net_signal`). Double-pressing `PE13` within 500 ms while idle (or right after stopping a run) repeats empty-gate calibration.
+2. **Runner pass calibration (1 s):** When you single-press `PE13` to start a run, stand at your normal crossing distance (`< 40 cm`) for 1 second. SplitSpeak compares the runner's `net_signal` profile against the empty-gate baseline, sets a midpoint threshold (`pass_net_threshold`), and records whether a runner increases or decreases net return. If fewer than 10 valid near-range samples are captured or the two profiles are too similar (`|delta| < 0x0040`), the run is cancelled instead of arming a noisy detector.
 
-- **PE13 button:** while idle, a single press starts the run after a 500 ms
-  double-press window; a second press within that window calibrates ambient
-  with the gate empty and leaves the device idle. During a run, a press stops
-  it; a second press within 500 ms then starts ambient calibration. The PC0
-  LED blinks while the run is active.
-- Runner calibration happens after a single-press start and before the voice
-  countdown - "3", "2", "1", "START" - so the runner can be in position during
-  calibration and clear the gate after "START".
-- **PC13 user button** speaks the current time-of-day ("Good morning. The time 
-  is eleven thirty six A M") and also POSTs it as `splittime=YYYY-MM-DD HH:MM:SS`.
+### Countdown, Arming & False-Trigger Filtering
+3. **Countdown & session start:** Once calibrated, SplitSpeak plays the `"3, 2, 1, go"` PCM clip (`AUDIO_CLIP_COUNTDOWN`), starts a new `run_session_id`, queues a `"start"` JSON event, and resets `last_pass_tick = xTaskGetTickCount()`.
+4. **Arming:** The detector stays disarmed right after the countdown—and after every scored lap—until **5 consecutive readings** (`~100 ms`) report `distance_mm >= 400 mm`. You can stand right in front of the sensor during calibration and `"3, 2, 1, go"`, then run away cleanly without triggering a false Lap 1.
+5. **Pass scoring:** The sensor task polls data-ready every 5 ms and scores a pass only when all of the following hold:
+   - `range_status == 9` (`VL53L1_RANGE_STATUS_VALID`)
+   - `signal_rate >= 0.5 MCPS` (`0x0040` in 9.7 format)
+   - `distance_mm < 400 mm` (`RUN_PASS_THRESHOLD_MM`)
+   - `net_signal` crosses `pass_net_threshold` in the calibrated direction
+   - **2 consecutive matching readings** (`RUN_PASS_CANDIDATE_SAMPLES`) within **200 mm** of each other (`RUN_PASS_MAX_DISTANCE_DELTA_MM`)
 
-### Speech output
+   The red gate LED (`PG1`) lights while the calibrated gate condition is occupied, then clears as the split is scored and `pass_armed` resets.
 
-All audio comes from the Talkie LPC-10 speech engine rendered on DAC1 OUT1 
-(PA4) at 8 kHz, no external speaker driver needed:
+### Button & LED Controls
 
-| Event                | Spoken                                              |
-|----------------------|-----------------------------------------------------|
-| Boot                 | "START UP"                                          |
-| Internet connected   | "CONNECTED"                                         |
-| Run start            | "3" ... "2" ... "1" ... "START"                     |
-| Each split           | split time in clock words ("one twenty five")       |
-| Time check (PC13)    | "Good evening. The time is nine fifteen P M"        |
+| Control / LED | Pin | Behavior |
+|---|---|---|
+| **Run button** | `PE13` | **1× press (idle):** starts 1 s runner calibration → countdown → run<br>**1× press (running):** stops run and posts `"stop"` event<br>**2× press (< 500 ms):** repeats 2 s empty-gate ambient calibration |
+| **Time check button** | `PC13` | Speaks current 24-hour time (`HH:MM`) and POSTs `splittime=YYYY-MM-DD HH:MM:SS` |
+| **Run LED** | `PC0` | Blinks at 500 ms while a run is active |
+| **Gate LED** | `PG1` | Active-low red LED; lights while a calibrated target occupies the gate |
+| **Network LED** | `PA5` | Green status LED; on when SNTP time sync / internet connectivity is up |
 
-The whole-word hours (ONE..TWELVE), teens, tens, "OH", "O'CLOCK" and A.M./P.M. 
-frames come from the Talkie "Vocab_US_Clock" vocabulary (see 
-`talkie_clock_vocab.h`).
+---
 
-## 2. Hardware setup
+## 2. Audio System (16 kHz PCM Voice)
 
-| Signal            | Pin  | Notes                                             |
-|-------------------|------|---------------------------------------------------|
-| VL53L1X I2C SCL   | PB6  | I2C1 @ 100 kHz                                    |
-| VL53L1X I2C SDA   | PB7  |                                                   |
-| VL53L1X XSHUT     | PB5  | sensor reset; sensor initializes and calibrates at boot |
-| VL53L1X GPIO1     | PH1  | data-ready interrupt (data-ready is also polled)  |
-| Speaker (DAC1_OUT1)| PA4 | amplified speaker for Talkie speech               |
-| Red distance LED  | PG1  | active-low; on while a runner is inside the gate  |
-| Run LED           | PC0  | blinks while the run is active                    |
-| Green status LED  | PA5  | STLINK status LED; on when SNTP sync is up         |
-| Run start/stop    | PE13 | press to start the run, press again to stop it    |
-| User button       | PC13 | speaks and posts the current time                 |
+Earlier prototypes used the 8 kHz Talkie LPC-10 speech synthesizer. The current firmware replaces Talkie completely with **63 mono 16 kHz, 8-bit unsigned PCM WAV clips** packed into [audio_samples.h](audio_samples.h) (`575,941` bytes in flash):
 
-Gate distance threshold: 40 cm (`RUN_PASS_THRESHOLD_MM` in `main.c`). Ambient
-and runner calibration durations and the minimum profile separation are
-defined in `main.c`.
+- **Numbers `0`–`59`** (`0.wav`–`59.wav`) for split times and 24-hour wall-clock announcements
+- **Startup** (`startup.wav`) at boot
+- **Connected** (`connected.wav`) on first SNTP/internet sync
+- **Countdown** (`321go.wav`) before each run starts
 
-## 3. Network
+Samples are streamed via `DAC1_OUT1` (`PA4`) timed by `DWT->CYCCNT` at 144 MHz, AC-coupled and low-pass filtered (`100 nF` + `10 kΩ` / `10 nF`, $f_c \approx 1.6\text{ kHz}$), and amplified by a **TDA1010A** stage driving two **Samsung 6 Ω** speakers.
 
-The firmware is based on the ST *lwip_sntp_client_freertos* example:
+<details>
+<summary>Audio amplifier schematic &amp; low-pass filter</summary>
 
-- DHCP acquires the IP address (static fallback after a timeout; see 
-  `app_config.h`), mDNS announces the hostname.
-- An SNTP client periodically syncs the RTC so the time announcements and the 
-  POSTed timestamps are correct.
-- HTTP POSTs to `g-dc.be` (port 83):
-  - every pass: `split=<min>:<sec>`
-  - user button: `splittime=YYYY-MM-DD HH:MM:SS`
+```
+                   _____
+  PA4 >-----||----|_____|-----+-----> TDA1010A pre-amp input
+          100 nF   10 kΩ      |
+                             === 10 nF
+                              |
+                             GND
+```
 
-## 4. Project layout
+<p align="center">
+  <img src="documentation/audio%20amplifier/Audio%20amp%20schematic.png" alt="SplitSpeak TDA1010A audio amplifier schematic" width="760" />
+</p>
 
-| File                   | Purpose                                              |
-|------------------------|------------------------------------------------------|
-| `main.c`               | run logic, VL53L1X driver, Talkie LPC-10 speech, split detection and speaking |
-| `talkie_clock_vocab.h` | Talkie US clock word frames used for fluent speech   |
-| `app_splitspeak.c`     | queues splits, POSTs them over HTTP                  |
-| `app_sntp_client.c`    | SNTP time sync into the RTC                          |
-| `app_lwip.c`           | network stack, DHCP, mDNS                            |
+</details>
 
-## 5. License
+---
 
-Firmware sources are licensed per the LICENSE file in the repository root. 
-The speech data in `talkie_clock_vocab.h` comes from the [Talkie 
-library](https://github.com/going-digital/Talkie) (Vocab_US_Clock), 
-Copyright 2011 Peter Knight, GPLv2.
+## 3. Cloud Telemetry, Node-RED & Google Sheets
+
+SplitSpeak queues events in an 8-slot FreeRTOS queue (`app_splitspeak.c`) so network latency never delays sensor polling. A dedicated worker task POSTs JSON payloads over plain HTTP to `g-dc.be:83/sense/splitspeak`:
+
+```json
+{
+  "device": "splitspeak-01",
+  "event": "lap",
+  "session_id": 1,
+  "lap_number": 3,
+  "split_ms": 112357,
+  "timestamp_valid": true,
+  "timestamp": 1798366673000
+}
+```
+
+- **`event` values:** `"start"` (after countdown), `"lap"` (on every crossing), and `"stop"` (when `PE13` ends the run).
+- **Node-RED pipeline** ([documentation/Node-Red/SplitSpeak_flow.png](documentation/Node-Red/SplitSpeak_flow.png)): accepts `/sense/splitspeak`, replies `HTTP 200`, sends live formatted lap alerts to **Slack** (and smartwatch notifications), and buffers full sessions (`start` → `lap`s → `stop`) for Google Sheets.
+- **Google Apps Script logger** ([documentation/Node-Red/Google%20sheet%20script.txt](documentation/Node-Red/Google%20sheet%20script.txt)): creates a dedicated worksheet tab per run (`yyyy-MM-dd HH.mm #<session_id>`) containing `Lap`, `Split` (`[m]:ss.000`), `Cumulative`, `Clock time`, and `Total`.
+
+<p align="center">
+  <img src="documentation/Node-Red/SplitSpeak_flow.png" alt="Node-RED SplitSpeak flow" width="720" />
+</p>
+
+<p align="center">
+  <img src="documentation/Googlesheet%20logging.png" alt="Logged 12-lap 400m session in Google Sheets" width="820" />
+</p>
+
+Real track data from a 12 × 400 m (4.8 km) session (`22:40.948` total) logged by SplitSpeak and analyzed in [SplitSpeak - Event Analysis.pdf](documentation/SplitSpeak%20-%20Event%20Analysis.pdf).
+
+---
+
+## 4. Hardware Architecture & Portable Field Setup
+
+<p align="center">
+  <img src="documentation/hardware%20overview.jpg" alt="Internal hardware overview" width="780" />
+</p>
+
+### Microcontroller Pinout (`STM32C5A3ZGT6` / `NUCLEO-C5A3ZG`)
+
+| Signal | Pin | Function |
+|---|---|---|
+| `VL53L1X SCL` | `PB6` | `I2C1` @ 100 kHz (with automatic 9-clock bus recovery on boot) |
+| `VL53L1X SDA` | `PB7` | `I2C1` data |
+| `VL53L1X XSHUT` | `PB5` | Sensor hardware reset / boot control |
+| `VL53L1X GPIO1` | `PH1` | Sensor interrupt pin (data-ready is polled via I2C) |
+| `Audio Out` | `PA4` | `DAC1_OUT1` → 1.6 kHz RC filter → TDA1010A amp → dual 6 Ω speakers |
+| `Gate LED` | `PG1` | Active-low red LED (`LD2`) |
+| `Run LED` | `PC0` | Blinks while a run is active |
+| `Status LED` | `PA5` | Green LED; lit when SNTP time sync is active |
+| `Run Start / Stop / Cal` | `PE13` | Single press: start/stop run; double press (< 500 ms): ambient calibration |
+| `Time Check` | `PC13` | User button: speaks current time and POSTs `splittime` |
+
+### Power & Field Networking
+- **3S Battery Charger & BMS** ([documentation/charger/Charger schematicV2.png](documentation/charger/Charger%20schematicV2.png)): Current-limited charging (`Q2`), TL431 over-voltage cutoff (`U3`/`Q1`), per-cell TL431 + TIP32C shunt balancing, 3 A fuse (`F1`), charge-full LED (`U1`), and under-voltage load disconnect (`U2`/`Q7`).
+- **Portable Track Internet** ([documentation/Network configuration.pdf](documentation/Network%20configuration.pdf)): An internal **Raspberry Pi** bridges `eth0` and `wlan0` (`br0` at `192.168.168.138/24`, DHCP `192.168.168.200–240`, SSID `WifiAccesspoint`) and NATs traffic to an **iPhone USB-tethered** WAN (`172.20.10.x`). The Nucleo acquires an address via DHCP (with static fallback `192.168.168.100` in [app_config.h](app_config.h)) and syncs its RTC via SNTP (`pool.ntp.org`, `APP_CET_OFFSET_SECONDS = 3600`).
+
+<details>
+<summary>3S Charger / BMS schematic &amp; front enclosure view</summary>
+
+<p align="center">
+  <img src="documentation/charger/Charger%20schematicV2.png" alt="SplitSpeak 3S charger and BMS schematic" width="820" />
+</p>
+
+<p align="center">
+  <img src="documentation/Project%20image.jpeg" alt="SplitSpeak front enclosure powered on" width="760" />
+</p>
+
+</details>
+
+---
+
+## 5. Repository Layout
+
+| Path | Description |
+|---|---|
+| [main.c](main.c) / [main.h](main.h) | FreeRTOS tasks (`tof_sensor_task`, `run_button_task`, `internet_connected_task`), VL53L1X driver & calibration, pass detector, and DAC PCM playback |
+| [audio_samples.h](audio_samples.h) | Unified 16 kHz 8-bit PCM sample table (63 clips: `0`–`59`, `startup`, `connected`, `321go`) |
+| [audio/samples](audio/samples) | Source WAV files and Audacity projects used to generate `audio_samples.h` |
+| [app_splitspeak.c](app_splitspeak.c) / [app_splitspeak.h](app_splitspeak.h) | FreeRTOS event queue and HTTP JSON telemetry client (`start`, `lap`, `stop`, `splittime`) |
+| [app_sntp_client.c](app_sntp_client.c) / [app_lwip.c](app_lwip.c) / [app_config.h](app_config.h) | LwIP Ethernet stack, DHCP + static fallback, mDNS (`SplitSpeak`), and SNTP RTC synchronization |
+| [documentation](documentation) | Hardware photos, KiCad/Multisim schematics (audio amp, 3S BMS/charger), panel artwork, Node-RED flow, Google Apps Script, network setup, and race analysis |
+| [CMakeLists.txt](CMakeLists.txt) / [CMakePresets.json](CMakePresets.json) | STM32Cube CMake + Ninja build configuration (`debug_GCC_NUCLEO-C5A3ZG` / `release_GCC_NUCLEO-C5A3ZG`) |
+
+---
+
+## 6. Building & Flashing
+
+The project uses CMake + Ninja with the STM32Cube GCC toolchain (`arm-none-eabi-gcc 14.3.1`):
+
+```bash
+# Configure and build the Debug image
+cube-cmake --preset debug_GCC_NUCLEO-C5A3ZG
+cube-cmake --build build/debug_GCC_NUCLEO-C5A3ZG
+
+# Or build the Release image
+cube-cmake --preset release_GCC_NUCLEO-C5A3ZG
+cube-cmake --build build/release_GCC_NUCLEO-C5A3ZG
+```
+
+Flash and debug `build/debug_GCC_NUCLEO-C5A3ZG/splitspeak.elf` via the **`SplitSpeak: Debug STM32C5A3ZG`** launch configuration in [.vscode/launch.json](.vscode/launch.json) (SWD via ST-LINK), or program directly with STM32CubeProgrammer.
+
+---
+
+## 7. License
+
+Firmware sources are licensed under the terms in [LICENSE](LICENSE) in the repository root.
