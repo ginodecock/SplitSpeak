@@ -1,0 +1,33 @@
+Drill report for chargerV2.kicad_pcb
+Created on 2026-12-31T19:01:28
+
+Copper Layer Stackup:
+    =============================================================
+    L1 :  F.Cu                      front
+    L2 :  B.Cu                      back
+
+
+Drill file 'chargerV2.drl' contains
+    plated through holes:
+    =============================================================
+    T1  0.300mm  0.0118"  (5 holes))
+    T2  0.400mm  0.0157"  (1 hole)
+    T3  0.750mm  0.0295"  (24 holes))
+    T4  0.800mm  0.0315"  (62 holes))
+    T5  0.900mm  0.0354"  (2 holes))
+    T6  1.000mm  0.0394"  (2 holes))
+    T7  1.100mm  0.0433"  (15 holes))
+    T8  1.200mm  0.0472"  (16 holes))
+    T9  1.300mm  0.0512"  (4 holes))
+    T10  1.570mm  0.0618"  (6 holes))
+    T11  1.600mm  0.0630"  (2 holes))
+
+    Total plated holes count 139
+
+
+Not plated through holes are merged with plated holes
+    unplated through holes:
+    =============================================================
+    T12  3.200mm  0.1260"  (6 holes))
+
+    Total unplated holes count 6

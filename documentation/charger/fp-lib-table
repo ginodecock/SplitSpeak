@@ -1,0 +1,10 @@
+(fp_lib_table
+  (version 7)
+  (lib
+    (name "chargerV2_fp")
+    (type "KiCad")
+    (uri "${KIPRJMOD}/chargerV2_fp.pretty")
+    (options "")
+    (descr "chargerV2 project footprints")
+  )
+)

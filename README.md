@@ -10,7 +10,9 @@
 </p>
 
 <p align="center">
-  Featured in Elektor Magazine: <a href="https://www.elektormagazine.com/labs/splitspeak-track-sporting-split-times">SplitSpeak: Track sporting split times</a>
+  Featured in Elektor Magazine: <a href="https://www.elektormagazine.com/labs/splitspeak-track-sporting-split-times">SplitSpeak: Track sporting split times</a><br/>
+  Watch the track demo on YouTube: <a href="https://youtu.be/JUypA_p6Ma8">SplitSpeak 16 kHz PCM Voice Demo</a> &bull;
+  <a href="https://github.com/ginodecock/SplitSpeak/releases/tag/V4">GitHub V4 Release</a>
 </p>
 
 ---
